@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Lantern — offline damage assessment</title>
+    <meta
+      name="description"
+      content="Offline-first disaster damage assessment. Photos and notes become structured reports on-device with Gemini Nano via Firebase AI Logic; the cloud only sees de-identified data."
+    />
+    <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#edece7" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/icons/lantern.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="boot" role="status">
+        <span class="boot__mark" aria-hidden="true"></span>
+        <span>Lighting the lantern…</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

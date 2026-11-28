@@ -1,0 +1,5758 @@
+@layer ui-sdk;
+
+/* Lantern: a field instrument. Calm graphite at night, paper white in sun. Hue is spent only on
+   meaning: the damage levels (an ordinal ramp, red to sand), where the AI ran (green stays on the
+   device, blue leaves it) and amber for the lantern itself: focus, the tour, what to look at next.
+   The main action is the ink colour, the strongest contrast in either theme. */
+:root {
+  --bg: #0f1012;
+  --bg-2: #141518;
+  --surface: #18191c;
+  --surface-2: #1f2125;
+  --crit-tint: 9%;
+  --surface-3: #2a2c31;
+  --border: #2e3136;
+  --border-strong: #6d717a;
+  --text: #f3f3f0;
+  --text-2: #cdcfd3;
+  --muted: #a3a7ae;
+  --brand: #f5b83d;
+  --brand-2: #ffd27a;
+  --brand-ink: #1a1203;
+  --brand-glow: rgba(245, 184, 61, 0.2);
+  --mark: #f5b83d;
+  --mark-ink: #1a1203;
+  --action: #f3f3f0;
+  --action-hover: #ffffff;
+  --action-ink: #0f1012;
+
+  --device: #4fd69c;
+  --device-bg: rgba(79, 214, 156, 0.1);
+  --device-border: rgba(79, 214, 156, 0.5);
+  --cloud: #93b6ff;
+  --cloud-bg: rgba(147, 182, 255, 0.1);
+  --cloud-border: rgba(147, 182, 255, 0.5);
+  --ask: #f5b83d;
+  --wait: #a3a7ae;
+
+  --destroyed: #ff6b6e;
+  --major: #ff9a52;
+  --minor: #f0cd4a;
+  --affected: #d6c69c;
+  --inaccessible: #aaa5bb;
+  --no_damage: #959ba4;
+  --sev-ink: #111214;
+  --fill-destroyed: #ff6b6e;
+  --fill-major: #ff9a52;
+  --fill-minor: #f0cd4a;
+  --fill-affected: #d6c69c;
+  --fill-inaccessible: #aaa5bb;
+  --fill-inaccessible-2: #cdc9d9;
+  --fill-no_damage: #959ba4;
+
+  --danger: #ff6b6e;
+  --on-danger: #160304;
+  --seg-ink: #0f1012;
+  --warn: #ffb547;
+  --good: #4fd69c;
+
+  --shadow: none;
+  --elev-2: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --elev-3: 0 24px 64px rgba(0, 0, 0, 0.5);
+  --scrim: rgba(5, 8, 11, 0.65);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 4px;
+  --t-1: 0.75rem;
+  --t-2: 0.875rem;
+  --t-3: 1rem;
+  --t-4: 1.125rem;
+  --t-5: 1.375rem;
+  --t-6: 1.75rem;
+  --t-7: 2.25rem;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  /* Three weights: medium for labels, semibold for controls and emphasis, bold for titles and values. */
+  --w-medium: 500;
+  --w-semibold: 600;
+  --w-bold: 700;
+  /* One entrance for what arrives on screen: the result, a toast, the tour's next-step pill. */
+  --dur-enter: 0.25s;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+/* Light: the OS setting, unless the page's host sets data-theme on the root (a host's preview
+   page can force either theme). Both copies stay the same: tests/unit/theme.test.ts. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #edece7;
+    --bg-2: #fbfaf7;
+    --surface: #ffffff;
+    --surface-2: #f5f4f0;
+    --crit-tint: 5%;
+    --surface-3: #e9e7e1;
+    --border: #dcd9d1;
+    --border-strong: #85888f;
+    --text: #121316;
+    --text-2: #373a40;
+    --muted: #595d65;
+    --brand: #8a5a00;
+    --brand-2: #a36b00;
+    --brand-ink: #ffffff;
+    --brand-glow: rgba(160, 104, 0, 0.16);
+    --action: #16181b;
+    --action-hover: #2c2f34;
+    --action-ink: #ffffff;
+    --ask: #8a5a00;
+    --wait: #595d65;
+    --device: #05704a;
+    --device-bg: rgba(5, 112, 74, 0.08);
+    --device-border: rgba(5, 112, 74, 0.5);
+    --cloud: #2350c2;
+    --cloud-bg: rgba(35, 80, 194, 0.07);
+    --cloud-border: rgba(35, 80, 194, 0.45);
+    --destroyed: #b4141c;
+    --major: #ab4700;
+    --minor: #7d5e00;
+    --affected: #6b5b33;
+    --inaccessible: #5a5570;
+    --no_damage: #5c6068;
+    --sev-ink: #111214;
+    --fill-destroyed: #e5484d;
+    --fill-major: #f08c3a;
+    --fill-minor: #ebc02e;
+    --fill-affected: #d2c193;
+    --fill-inaccessible: #9e99b1;
+    --fill-inaccessible-2: #c9c5d6;
+    --fill-no_damage: #aeb2b8;
+    --danger: #b4141c;
+    --on-danger: #ffffff;
+    --seg-ink: #ffffff;
+    --warn: #8a5100;
+    --good: #05704a;
+    --shadow: 0 1px 2px rgba(20, 18, 10, 0.06);
+    --elev-2: 0 1px 2px rgba(20, 18, 10, 0.08), 0 8px 24px rgba(20, 18, 10, 0.1);
+    --elev-3: 0 2px 6px rgba(20, 18, 10, 0.08), 0 24px 56px rgba(20, 18, 10, 0.16);
+    --scrim: rgba(18, 19, 22, 0.45);
+    color-scheme: light;
+  }
+}
+
+:root[data-theme='light'] {
+  --bg: #edece7;
+  --bg-2: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f5f4f0;
+  --crit-tint: 5%;
+  --surface-3: #e9e7e1;
+  --border: #dcd9d1;
+  --border-strong: #85888f;
+  --text: #121316;
+  --text-2: #373a40;
+  --muted: #595d65;
+  --brand: #8a5a00;
+  --brand-2: #a36b00;
+  --brand-ink: #ffffff;
+  --brand-glow: rgba(160, 104, 0, 0.16);
+  --action: #16181b;
+  --action-hover: #2c2f34;
+  --action-ink: #ffffff;
+  --ask: #8a5a00;
+  --wait: #595d65;
+  --device: #05704a;
+  --device-bg: rgba(5, 112, 74, 0.08);
+  --device-border: rgba(5, 112, 74, 0.5);
+  --cloud: #2350c2;
+  --cloud-bg: rgba(35, 80, 194, 0.07);
+  --cloud-border: rgba(35, 80, 194, 0.45);
+  --destroyed: #b4141c;
+  --major: #ab4700;
+  --minor: #7d5e00;
+  --affected: #6b5b33;
+  --inaccessible: #5a5570;
+  --no_damage: #5c6068;
+  --sev-ink: #111214;
+  --fill-destroyed: #e5484d;
+  --fill-major: #f08c3a;
+  --fill-minor: #ebc02e;
+  --fill-affected: #d2c193;
+  --fill-inaccessible: #9e99b1;
+  --fill-inaccessible-2: #c9c5d6;
+  --fill-no_damage: #aeb2b8;
+  --danger: #b4141c;
+  --on-danger: #ffffff;
+  --seg-ink: #ffffff;
+  --warn: #8a5100;
+  --good: #05704a;
+  --shadow: 0 1px 2px rgba(20, 18, 10, 0.06);
+  --elev-2: 0 1px 2px rgba(20, 18, 10, 0.08), 0 8px 24px rgba(20, 18, 10, 0.1);
+  --elev-3: 0 2px 6px rgba(20, 18, 10, 0.08), 0 24px 56px rgba(20, 18, 10, 0.16);
+  --scrim: rgba(18, 19, 22, 0.45);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Keyboard focus and the skip link's #main stop below the sticky header (67 px), never under it. */
+  scroll-padding-top: 80px;
+}
+@media (max-width: 820px) {
+  html {
+    /* The header wraps to two rows (116 px) here in Spanish, and below 768 px in English. */
+    scroll-padding-top: 128px;
+  }
+}
+:root[data-fonts='ready'] {
+  --font: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--t-3)/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+code,
+.mono {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+code {
+  background: var(--surface-3);
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-xs);
+  word-break: break-all;
+}
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+/* Run 81: a tap lands on a control anywhere within 44 px of its centre (WCAG 2.5.5), however small
+   it is drawn: the hit area grows, the drawn box doesn't. Zero specificity, so a control already
+   positioned keeps its own position. */
+:where(button, summary, .btn, .pill, .switch) {
+  position: relative;
+}
+:where(button, summary, .btn, .pill, .switch)::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc(50% - 22px));
+}
+.segmented button::after,
+.tour__tools .icon-btn::after {
+  z-index: -1;
+}
+/* Under a row of buttons: it grows down only, so it never takes a tap from the row above. */
+.help summary::after {
+  top: 0;
+  bottom: min(0px, calc(100% - 44px));
+}
+.muted {
+  color: var(--muted);
+}
+/* Run 90: an empty card says what will fill it beside its icon in a soft disc, on a dashed panel, so it reads
+   as a place waiting for reports rather than a stray line of grey text. */
+.empty {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  padding: var(--s-3);
+  border: 1px dashed color-mix(in srgb, var(--border-strong) 60%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: var(--t-2);
+}
+.empty > .icon {
+  box-sizing: content-box;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--muted);
+}
+.icon {
+  flex: none;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  background: var(--action);
+  color: var(--action-ink);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  z-index: 100;
+}
+.skip:focus {
+  left: 8px;
+}
+
+/* ---------- boot / setup ---------- */
+.boot {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-3);
+  color: var(--muted);
+}
+.boot__mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--mark);
+  animation: glow 1.6s ease-in-out infinite;
+}
+@keyframes glow {
+  50% {
+    opacity: 0.5;
+    transform: scale(0.85);
+  }
+}
+.setup {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.setup__card {
+  max-width: 560px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--s-5);
+}
+.setup__card h1 {
+  font-size: var(--t-5);
+  margin: var(--s-3) 0 8px;
+}
+.setup__card li {
+  margin: 8px 0;
+}
+
+/* ---------- shell ---------- */
+.app {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: var(--s-3) 0;
+  margin-bottom: var(--s-3);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  color: var(--mark-ink);
+  background: var(--mark);
+}
+.brand__mark--lg {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+}
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.brand__name {
+  margin: 0;
+  font-weight: var(--w-bold);
+  font-size: var(--t-4);
+  line-height: 1.15;
+}
+.brand__incident {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text-2);
+  font-size: var(--t-2);
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46vw;
+}
+.brand__incident:hover {
+  color: var(--text);
+}
+.brand__incident .icon {
+  vertical-align: -2px;
+}
+/* Interface language: names the language you would switch to, at the end of the brand row. */
+.brand {
+  flex: 1 1 auto;
+}
+.lang-switch {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lang-switch:hover {
+  color: var(--text);
+  border-color: var(--border-strong, var(--border));
+}
+.lang-switch .icon {
+  color: var(--muted);
+}
+.sitrep__lang {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-2);
+}
+.pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+  color: var(--text-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pill.is-ok .icon {
+  color: var(--good);
+}
+.pill.is-off {
+  border-color: var(--warn);
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+}
+.pill.is-device {
+  border-color: var(--device-border);
+  background: var(--device-bg);
+  color: var(--device);
+}
+.pill.is-muted .icon {
+  color: var(--cloud);
+}
+.pill.is-pending {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.pill.is-pending .icon {
+  animation: spin 2.4s linear infinite;
+}
+/* Run 52: the header says its states as the queue row, the result card and the note preview do (runs
+   47, 50, 51): one chip, the connection (the state a volunteer needs at the door, and what the film
+   points at as it flips to Offline), then the on-device AI, the sync state and the language switch as
+   words beside their icons, in their colours. The two controls (the language switch, the AI link) keep
+   their height as targets and underline on hover; focus keeps its ring. The borders stay, transparent,
+   so nothing moves when a state changes (and a forced-colors theme can still draw them). */
+.topbar .pills {
+  gap: 6px 16px;
+}
+.pills .pill:not(.pill--net),
+.brand .lang-switch {
+  padding-inline: 1px;
+  border-color: transparent;
+  background: none;
+}
+@media (hover: hover) {
+  /* Not on touch screens, where a tapped switch would keep its underline. */
+  .pills a.pill:hover,
+  .brand .lang-switch:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@media (max-width: 640px) {
+  .topbar .pills {
+    gap: 6px 12px;
+  }
+}
+
+.tabs {
+  display: flex;
+  gap: var(--s-1);
+  margin: 0 0 var(--s-4);
+  width: fit-content;
+}
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-weight: var(--w-semibold);
+  cursor: pointer;
+}
+.tab:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tab.is-on,
+.tab.is-on:hover {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--text);
+  color: var(--text);
+  font-weight: var(--w-bold);
+}
+.tab__badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius);
+  background: var(--warn);
+  color: var(--brand-ink);
+  font-size: var(--t-1);
+  font-weight: var(--w-bold);
+  display: grid;
+  place-items: center;
+}
+.main:focus {
+  outline: none;
+}
+.footer {
+  margin-top: 36px;
+  font-size: var(--t-1);
+  text-align: center;
+}
+.footer__recaptcha {
+  margin: 8px 0 0;
+  font-size: var(--t-1);
+}
+.footer__recaptcha a {
+  color: inherit;
+  text-decoration: underline;
+}
+/* App Check's reCAPTCHA v3 badge would sit on the phone tab bar and over content. Google allows
+   hiding it when the page shows its notice, which the footer does (see App.tsx). */
+.grecaptcha-badge {
+  visibility: hidden !important;
+}
+
+/* ---------- cards ---------- */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--s-4);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+  flex-wrap: wrap;
+}
+.card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--t-4);
+  font-weight: var(--w-bold);
+  line-height: 1.3;
+}
+.card__title .icon {
+  color: var(--muted);
+}
+.card__actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.stack {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+
+/* ---------- buttons & inputs ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  font-weight: var(--w-semibold);
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  /* A label wraps only when the button is wider than the space it has: at 320 px (a phone set to a
+     large display size, or a laptop at 400% zoom) "Agregar GPS (sin conexión también)" would
+     otherwise push the page sideways. Wherever a label fits on one line, nothing changes. */
+  text-align: center;
+}
+.btn:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--surface-2);
+}
+.btn:active:not(:disabled, [aria-disabled='true']) {
+  transform: translateY(1px);
+}
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn--primary {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--action-ink);
+  font-weight: var(--w-bold);
+  /* Its fill turns from grey to ink when it enables; faded, the ink text would sit on grey for 150 ms. */
+  transition: transform 0.05s;
+}
+.btn--primary:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--action-hover);
+}
+.btn--primary:disabled {
+  opacity: 1;
+  background: var(--surface-3);
+  border-color: var(--surface-3);
+  color: var(--muted);
+}
+.btn--ghost {
+  background: transparent;
+}
+.btn--good {
+  border-color: var(--device-border);
+  background: var(--device-bg);
+  color: var(--device);
+}
+.btn--lg {
+  min-height: 52px;
+  padding: 12px 24px;
+  font-size: var(--t-4);
+}
+.btn--sm {
+  min-height: 36px;
+  padding: var(--s-1) 12px;
+  font-size: var(--t-2);
+}
+.btn-row {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  color: var(--text);
+  font-weight: var(--w-semibold);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  text-align: left;
+}
+.link-btn[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.link-btn:hover {
+  text-decoration-color: currentColor;
+}
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 4px var(--s-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  font-size: var(--t-2);
+  cursor: pointer;
+}
+.field {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.field__label {
+  font-size: var(--t-2);
+  font-weight: var(--w-bold);
+  color: var(--text-2);
+}
+input[type='text'],
+input:not([type]),
+textarea {
+  width: 100%;
+  background: var(--bg-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--s-2) 12px;
+  min-height: 44px;
+  font-size: var(--t-3);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: stretch;
+}
+.row-2 > .field {
+  grid-template-rows: auto 1fr;
+}
+.error {
+  color: var(--danger);
+  margin: 8px 0 0;
+}
+.warn {
+  color: var(--warn);
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+  vertical-align: -3px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- badges ---------- */
+/* .route-live (run 64): the same badge while the situation report is written, its icon pulsing. */
+.route-badge,
+.route-live {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-1);
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  font-size: var(--t-1);
+  font-weight: var(--w-bold);
+  border: 1px solid;
+  /* Each part on one line; the time and bytes go under when the badge is wider than its card (320 px, wider text spacing). */
+  white-space: nowrap;
+}
+.route-badge.is-device,
+.route-live.is-device {
+  color: color-mix(in srgb, var(--device) 88%, var(--text));
+  background: var(--device-bg);
+  border-color: var(--device-border);
+}
+.route-badge.is-cloud,
+.route-live.is-cloud {
+  color: color-mix(in srgb, var(--cloud) 88%, var(--text));
+  background: var(--cloud-bg);
+  border-color: var(--cloud-border);
+}
+.route-badge__ms {
+  font-weight: var(--w-medium);
+}
+.route-live .route-badge__where .icon {
+  animation: glow 1.4s ease-in-out infinite;
+}
+/* Run 60: the parts after where it ran (the model, the time, the bytes), each led by its dot in a box as
+   wide as the space after the part before and pulled back over it; where a part starts a line its dot is
+   pulled past the line's start and clipped (the route not taken's trick, run 58), so no line starts with one. */
+.route-badge__in {
+  --sep: 0.85em;
+  display: inline-flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow: hidden;
+}
+.route-badge__where {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.route-badge__in > span:not(:last-child) {
+  padding-right: var(--sep);
+}
+.route-badge__part {
+  margin-left: calc(-1 * var(--sep));
+}
+.route-badge__sep {
+  display: inline-block;
+  width: var(--sep);
+  white-space: pre;
+  text-align: center;
+}
+/* Run 60: the SDK that ran it (the result card and the situation report), at the strip's right end
+   where there's room, else on its own line under it, quieter than where it ran. */
+.route-badge__sdk {
+  margin-left: auto;
+  padding-left: var(--s-3);
+  font-weight: var(--w-medium);
+  font-size: var(--t-1);
+  opacity: 0.85;
+}
+/* Run 89: the card's band in words. They wrap rather than run past a narrow card (320 px with WCAG 1.4.12's
+   text spacing); a part wraps only when it alone is wider than the line. In the demo the slot says what
+   stood in for the model, its label as the banner's. */
+.result__top .route-badge :is(.route-badge__where, .route-badge__sdk) {
+  min-width: 0;
+  white-space: normal;
+}
+.route-badge__sdk .scripted-tag {
+  gap: var(--s-1);
+  font-size: inherit;
+  color: inherit;
+}
+/* Run 55: the route not taken, under where it ran (result card): the strip's shape, dashed and on the
+   card's own background, so the pair reads as chosen vs. not, with the other way's bytes. */
+.route-alt {
+  display: block;
+  max-width: 100%;
+  /* 1 + 12 px: its icon lines up with the strip's above it (4 + 9 px). */
+  padding: 2px var(--s-2) 2px 12px;
+  border: 1px dashed;
+  border-radius: var(--radius-xs);
+  font-size: var(--t-1);
+  font-weight: var(--w-medium);
+  line-height: 1.35;
+}
+.route-alt .icon {
+  vertical-align: -2px;
+  margin-right: var(--s-1);
+}
+/* Run 58: the dot before the cost is a box as wide as the space after the place and why, pulled back into
+   it, and glued to *would send …*: mid-line it sits between them; where the cost starts a line it is pulled
+   past that line's start and clipped, and no line ends on it. */
+.route-alt__in {
+  --sep: 0.85em;
+  display: block;
+  overflow: hidden;
+}
+.route-alt__head {
+  padding-right: var(--sep);
+}
+.route-alt__cost {
+  white-space: nowrap;
+}
+.route-alt__sep {
+  display: inline-block;
+  width: var(--sep);
+  margin-left: calc(-1 * var(--sep));
+  white-space: pre;
+  text-align: center;
+}
+.route-alt__where {
+  font-weight: var(--w-bold);
+}
+.route-alt.is-cloud {
+  color: color-mix(in srgb, var(--cloud) 88%, var(--text));
+  border-color: var(--cloud-border);
+}
+.route-alt.is-device {
+  color: color-mix(in srgb, var(--device) 88%, var(--text));
+  border-color: var(--device-border);
+}
+.plan-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.plan-hint .icon {
+  margin-top: 2px;
+}
+.plan-hint.is-device .icon {
+  color: var(--device);
+}
+.plan-hint.is-cloud .icon {
+  color: var(--cloud);
+}
+.plan-hint.is-ask .icon {
+  color: var(--ask);
+}
+.plan-hint.is-wait .icon {
+  color: var(--wait);
+}
+
+.sev {
+  --c: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  font-size: var(--t-1);
+  font-weight: var(--w-bold);
+  color: color-mix(in srgb, var(--c) 85%, var(--text));
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  border: 1px solid var(--c);
+  white-space: nowrap;
+}
+.sev__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-xs);
+  background: var(--c);
+}
+.sev--lg {
+  font-size: var(--t-3);
+  padding: var(--s-1) 12px;
+}
+.sev--lg .sev__dot {
+  width: 12px;
+  height: 12px;
+}
+.sev--destroyed {
+  --c: var(--destroyed);
+}
+.sev--major {
+  --c: var(--major);
+}
+.sev--minor {
+  --c: var(--minor);
+}
+.sev--affected {
+  --c: var(--affected);
+}
+.sev--inaccessible {
+  --c: var(--inaccessible);
+}
+.sev--no_damage {
+  --c: var(--no_damage);
+}
+.sev--pending {
+  --c: var(--wait);
+}
+/* In light, a pale fill is edged in its level's own darker colour, so each reads at 3:1 against white. */
+.sev-bg--destroyed {
+  background: var(--fill-destroyed);
+  box-shadow: inset 0 0 0 1.5px var(--destroyed);
+}
+.sev-bg--major {
+  background: var(--fill-major);
+  box-shadow: inset 0 0 0 1.5px var(--major);
+}
+.sev-bg--minor {
+  background: var(--fill-minor);
+  box-shadow: inset 0 0 0 1.5px var(--minor);
+}
+.sev-bg--affected {
+  background: var(--fill-affected);
+  box-shadow: inset 0 0 0 1.5px var(--affected);
+}
+.sev-bg--inaccessible {
+  background: repeating-linear-gradient(135deg, var(--fill-inaccessible) 0 4px, var(--fill-inaccessible-2) 4px 8px);
+  box-shadow: inset 0 0 0 1.5px var(--inaccessible);
+}
+.sev-bg--no_damage {
+  background: var(--fill-no_damage);
+  box-shadow: inset 0 0 0 1.5px var(--no_damage);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  font-size: var(--t-1);
+  font-weight: var(--w-semibold);
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.tag--need {
+  background: color-mix(in srgb, var(--danger) 13%, transparent);
+  color: color-mix(in srgb, var(--danger) 75%, var(--text));
+}
+.tag--hazard {
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: color-mix(in srgb, var(--warn) 80%, var(--text));
+}
+.tag--people {
+  background: var(--cloud-bg);
+  color: var(--cloud);
+}
+.tag--redact {
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+/* ---------- field view ---------- */
+.field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.assess__form {
+  display: grid;
+  gap: var(--s-3);
+}
+.dropzone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: grid;
+  gap: var(--s-2);
+  background: var(--bg-2);
+}
+/* With photos (run 43): the photos and an add tile side by side, the tile dashed like the empty box,
+   instead of a lone photo in the corner of a box with a second box under it. Two photos take two thirds;
+   three, the whole row. The empty box above is unchanged (it is measured against a phone's tab bar). */
+.dropzone.has-photos {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: stretch;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.dropzone.has-photos:has(.thumb + .thumb) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+/* In a third of the row the tile keeps its words, not the reminder already shown beside the first photo:
+   four wrapped lines made it twice as tall as the photos. */
+.dropzone.has-photos:has(.thumb + .thumb) .dropzone__add small {
+  display: none;
+}
+/* Three is the most (MAX_PHOTOS), so the add tile is gone and the photos take the whole row. Keyed on the
+   third photo so it outranks the two-photo rule above. */
+.dropzone.has-photos:has(.thumb + .thumb + .thumb) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dropzone.has-photos .thumbs {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-content: center; /* level with the tile when its words make it the taller (a narrow phone, Spanish) */
+}
+.dropzone.has-photos .dropzone__add {
+  align-content: center;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg-2);
+}
+.dropzone__add {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: var(--s-4) 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  color: var(--text);
+  font-weight: var(--w-semibold);
+  text-align: center;
+}
+.dropzone__add .icon {
+  color: var(--brand);
+}
+.dropzone__add small {
+  color: var(--muted);
+  font-size: var(--t-2);
+  font-weight: var(--w-medium);
+}
+.dropzone__add:hover {
+  background: var(--surface-2);
+}
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.thumb {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb__remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+}
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+  font-size: var(--t-2);
+}
+.samples > .muted {
+  flex-basis: 100%;
+}
+.samples .chip-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+  margin: -6px 0 0;
+  min-height: 28px;
+  font-size: var(--t-2);
+}
+.live .tags {
+  display: contents;
+}
+/* Run 51: words, not chips, need room between them (the list is `display: contents`, so the gap is the line's). */
+div.live:not(.live--running) {
+  gap: 4px var(--s-4);
+}
+.live--off .icon {
+  color: var(--muted);
+}
+.assess__submit {
+  display: grid;
+  gap: var(--s-2);
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  padding-top: var(--s-3);
+}
+.assess__submit .btn {
+  width: 100%;
+}
+
+.hero {
+  overflow: hidden;
+  padding: var(--s-5) var(--s-5);
+}
+.hero__glow {
+  position: absolute;
+  inset: -40% -20% auto auto;
+  width: 320px;
+  height: 320px;
+  display: none;
+  pointer-events: none;
+}
+.hero__title {
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-5);
+  line-height: 1.25;
+  /* Two sentences, one a line (run 45): the Spanish second line is the longer. */
+  max-width: 34ch;
+}
+/* Run 88: on a laptop the first screen's one headline, two steps above the card titles (a phone keeps 22 px). */
+@media (min-width: 1200px) {
+  .hero__title {
+    font-size: var(--t-6);
+  }
+}
+.hero__split {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--t-3);
+  color: var(--text-2);
+}
+.hero__split li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.hero__split .icon {
+  flex: none;
+  margin-top: 3px;
+}
+.hero__split .is-device strong,
+.hero__split .is-device .icon {
+  color: color-mix(in srgb, var(--device) 88%, var(--text));
+}
+.hero__split .is-cloud strong,
+.hero__split .is-cloud .icon {
+  color: color-mix(in srgb, var(--cloud) 88%, var(--text));
+}
+/* Run 102: the demo's sourced line under the headline (FieldView's EmptyResult). */
+.hero__why {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.hero__why .icon {
+  flex: none;
+  margin-top: 2px;
+}
+/* Run 103: the demo's before and after, its two labels in the text's own color. On a wide screen the tour's lead
+   says it while it shows (.is-lead); a phone's lead is one line, so there the hero says it anyway. */
+.hero__ba strong {
+  color: var(--text);
+  font-weight: var(--w-semibold);
+}
+@media (min-width: 641px) {
+  .hero__ba.is-lead {
+    display: none;
+  }
+}
+.hero__device {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.hero__device .icon {
+  flex: none;
+  margin-top: 2px;
+  color: color-mix(in srgb, var(--device) 88%, var(--text));
+}
+
+/* Run 88: the moment the card lands. A report's result rises into place once, all of it together under a head
+   that stays put (FieldView adds .is-landing); the reduced-motion rule near the end of this sheet turns it off. */
+.result.is-landing > :is(.result__top, .tags, .facts, .result__text, .verify, .verified, .second-offer, .receipt:not(.receipt + .receipt)) {
+  animation: var(--land, land) var(--dur-enter) var(--ease-enter);
+}
+/* A changed animation name restarts it: the next report landing on the same card. */
+.result.is-landing-b {
+  --land: land-b;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s-2));
+  }
+}
+@keyframes land-b {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s-2));
+  }
+}
+.result__top {
+  display: flex;
+  align-items: center;
+  /* Run 103 (L): 6 px between its rows, not 8, so the demo's device band naming Firebase AI Logic (two rows at 1440,
+     three at 390) keeps the receipt above the fold and the card above a phone's tab bar. */
+  gap: 6px var(--s-2);
+  flex-wrap: wrap;
+}
+/* Where it ran is the card's first line: a full-width strip, not one more pill among the tags under it
+   (Judge scorecard, Design). Since run 43 at every width: on a wide card it used to lead the level's
+   line as a short strip beside the taller level pill, two shapes of two heights in one row, and the
+   proof of the hybrid read smaller on a laptop (and in the gallery) than on a phone or in the film. */
+.result__top .route-badge {
+  order: -1;
+  flex: 1 1 100%;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--t-2);
+}
+/* Right under where it ran (both lead the line), closer to it than to the level. Run 55 took the 30 px it
+   adds back from the card's rhythm (the strip of numbers, the verify row, the receipt: 2–4 px each), so
+   at 1440×900 the whole card, its receipt included, is still above the fold beside the tour (run 13). */
+.result__top .route-alt {
+  order: -1;
+  flex: 1 1 100%;
+  margin-top: -7px;
+}
+.result .facts--strip {
+  margin: var(--s-2) 0;
+  border-inline: 0;
+  border-radius: 0;
+}
+/* The card's head is where it ran, as a band from edge to edge (run 74), not one more box inside the card.
+   Run 94: the situation report's too (while it writes, done, and the last one saved). */
+.result .result__top .route-badge,
+.sitrep__meta > :is(.route-badge, .route-live) {
+  flex-basis: calc(100% + 2 * var(--s-4));
+  max-width: none;
+  margin-inline: calc(-1 * var(--s-4));
+  padding: var(--s-2) var(--s-4);
+  border-radius: 0;
+  border-inline: 0;
+}
+.sitrep__meta > :is(.route-badge, .route-live) {
+  font-size: var(--t-2);
+}
+.result .result__top .route-alt {
+  margin-top: -4px;
+}
+/* Run 92: back online, the cloud line carries its offer: one dashed box, the line and then its button. */
+.result__top .refine {
+  order: -1;
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  margin-top: -4px;
+  padding: var(--s-1) var(--s-1) var(--s-1) 0;
+  border: 1px dashed var(--cloud-border);
+  border-radius: var(--radius-xs);
+}
+/* The button sits beside the line where both fit (the line then wraps), under it on a phone. */
+.result .result__top .refine .route-alt {
+  flex: 1 1 200px;
+  margin: 0;
+  padding: 0 0 0 12px;
+  border: 0;
+}
+.refine .btn {
+  margin-left: 12px;
+  color: color-mix(in srgb, var(--cloud) 88%, var(--text));
+  border-color: var(--cloud-border);
+}
+/* Run 92: the cloud's second read, a band right under the first read's (run 96: whatever ran the first), then what it found. */
+.result__top .second {
+  order: -1;
+  flex: 1 1 100%;
+  display: block;
+  margin: -8px 0 0;
+  padding: 0;
+  background: none;
+}
+.result__top .second > .route-badge {
+  display: flex;
+}
+.result__top .second > .route-badge + span {
+  display: block;
+  margin-top: var(--s-2);
+}
+.result__top .second.is-disagree {
+  background: none;
+}
+.result__top .second.is-disagree > .route-badge + span {
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+.result__summary {
+  font-size: var(--t-3);
+  margin: 12px 0;
+  line-height: 1.5;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--s-2);
+  margin: var(--s-3) 0;
+}
+.facts--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.facts--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.facts > div {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  min-width: 0;
+}
+.facts dt {
+  font-size: var(--t-1);
+  font-weight: var(--w-medium);
+  color: var(--muted);
+}
+.facts dd {
+  margin: 2px 0 0;
+  font-weight: var(--w-bold);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.facts__note {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--t-1);
+  font-weight: var(--w-medium);
+  color: var(--muted);
+}
+.conf--high {
+  color: var(--good);
+}
+.conf--medium {
+  color: var(--warn);
+}
+.conf--low {
+  color: var(--danger);
+}
+.note-redacted {
+  display: flex;
+  gap: 8px;
+  padding: var(--s-2) 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  color: var(--text-2);
+  font-size: var(--t-2);
+  margin: 0 0 var(--s-3);
+}
+.note-redacted .icon {
+  margin-top: 3px;
+  color: var(--muted);
+}
+.verify {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--border);
+}
+.verified {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--good);
+  font-weight: var(--w-semibold);
+  margin: 8px 0;
+}
+/* On the first line when it wraps (run 39: the call's line runs to two at 390 px). */
+.verified svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+.level-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.sevbtn.is-on {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+/* The volunteer's own call while a report waits for AI (run 39). */
+.call {
+  display: grid;
+  gap: var(--s-2);
+  margin: 12px 0 4px;
+}
+.call__open {
+  justify-self: start;
+  margin: var(--s-2) 0 2px;
+}
+.call__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.call__needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.call__need {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 36px;
+  padding: var(--s-1) 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+  cursor: pointer;
+}
+.call__need.is-on {
+  background: color-mix(in srgb, var(--danger) 13%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  color: color-mix(in srgb, var(--danger) 75%, var(--text));
+}
+.call__need:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+/* The result card, at a glance (run 13): level and route, chips, one strip of numbers, then the
+   note the team gets on two lines; the AI's sentence on a tap. The card is a container, so the strip
+   is one row whenever the card is wide enough, whatever the screen: 500 px, since at 434 (a 1024 px
+   laptop) "1 · on device" and its cloud note broke over four lines. */
+.result {
+  container-type: inline-size;
+}
+.result .tags {
+  margin-top: 10px;
+}
+.facts--strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 12px 0;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.facts--strip > div {
+  background: var(--surface);
+  border-radius: 0;
+  padding: var(--s-1) 12px;
+}
+.facts--strip > div:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+/* Three facts (no water line, or no people): one row of three where they fit, so *Photos* isn't left
+   alone on a second row (run 45). From a 390 px phone up; 360 and below keep two columns. */
+@container (min-width: 320px) {
+  .facts--strip:has(> div:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .facts--strip:has(> div:nth-child(3):last-child) > div:last-child {
+    grid-column: auto;
+  }
+}
+/* A phone's row of three is too narrow for *en el dispositivo* even under the count, or for Photos with
+   its *also sent to the cloud AI* (a phone's usual case): two columns there, and Photos takes the second
+   row whole (run 59). */
+@container (min-width: 320px) and (max-width: 419px) {
+  :lang(es) .facts--strip:has(> div:nth-child(3):last-child),
+  .facts--strip:has(> div:nth-child(3):last-child .facts__note) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :lang(es) .facts--strip:has(> div:nth-child(3):last-child) > div:last-child,
+  .facts--strip:has(> div:nth-child(3):last-child .facts__note) > div:last-child {
+    grid-column: span 2;
+  }
+  /* Run 87: a phone's four Spanish cells sized to their words, as run 84 did on a laptop: the right-hand
+     cell gets the 150 px of "1 · en el dispositivo" (its content box over 155), the left keeps the 106 px of
+     "Confianza de la IA", so the photos cell is two lines shorter and the card as tall as the English one. */
+  :lang(es) .facts--strip:has(> div:nth-child(4)) {
+    grid-template-columns: minmax(0, 135fr) minmax(0, 186fr);
+  }
+}
+@container (min-width: 500px) {
+  .facts--strip {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .facts--strip > div:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  /* Run 84: a laptop's four Spanish cells sized to their words, so "1 · en el dispositivo" (150 px) keeps
+     one line, the Spanish card is as tall as the English one and its receipt is on the first screen. */
+  :lang(es) .facts--strip:has(> div:nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.15fr) minmax(0, 1.5fr);
+  }
+}
+/* Run 59: where a cell is too narrow for "1 · on device" on one line (a phone's three or four cells), the
+   count keeps the value's line and "on device" goes under it in small type, as the cloud note below it
+   is: never broken mid-phrase. Each cell is its own container; the widths are its content box, a few px
+   over the text (run 84, Atkinson: 97 px in English, 150 in Spanish). The film's cells (123 px) keep the one line. */
+.facts--strip > div {
+  container-type: inline-size;
+}
+@container (max-width: 103px) {
+  .facts__where {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--t-1);
+    font-weight: var(--w-medium);
+    color: var(--muted);
+  }
+  .facts__sep {
+    display: none;
+  }
+}
+@container (max-width: 155px) {
+  :lang(es) .facts__where {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--t-1);
+    font-weight: var(--w-medium);
+    color: var(--muted);
+  }
+  :lang(es) .facts__sep {
+    display: none;
+  }
+}
+.result__text .note-redacted {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.result__text .is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.result__text .result__summary {
+  margin: var(--s-2) 0 0;
+}
+/* Run 86 (demo): the words each chip came from. Tint and underline only, so the clamped note keeps its
+   two lines and its [phone]; the same colours as the chips above. */
+.ev {
+  padding: 0;
+  border-radius: 2px;
+  color: inherit;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.ev--need {
+  background: color-mix(in srgb, var(--danger) 13%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--danger) 75%, var(--text));
+}
+.ev--hazard {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--warn) 85%, var(--text));
+}
+.result__text .result__evidence {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.result__label {
+  display: block;
+  font-size: var(--t-1);
+  font-weight: var(--w-semibold);
+  color: var(--muted);
+}
+.result__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+}
+.result__more:hover {
+  color: var(--text);
+}
+.result__more .icon {
+  transition: transform 0.15s;
+}
+.is-full > .result__more .icon {
+  transform: rotate(180deg);
+}
+.result .verify {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 0;
+  padding: 8px 0;
+}
+.result .receipt {
+  margin-top: var(--s-1);
+  padding-top: 8px;
+}
+.result .second-offer:not(.is-suggested) {
+  background: none;
+  padding: 0;
+  margin: 0 0 4px;
+}
+.second,
+.second-offer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  padding: var(--s-2) 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  margin: var(--s-2) 0;
+  font-size: var(--t-2);
+}
+.second.is-disagree {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+.second-offer.is-suggested {
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+}
+.result__waiting {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+/* Run 58: a saved report's two lines read as one note, the reason and then what the team sees meanwhile:
+   the second at the hint's size, under its text, 12 px below it, not a larger paragraph after a 27 px gap. */
+.result__waiting > .plan-hint.is-wait + p.muted {
+  margin: 0;
+  padding-left: var(--s-5);
+  font-size: var(--t-2);
+}
+.sync {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-1);
+  font-weight: var(--w-semibold);
+}
+.sync.is-pending {
+  color: var(--warn);
+}
+.sync.is-pending .icon {
+  animation: spin 2.4s linear infinite;
+}
+.sync.is-synced {
+  color: var(--good);
+}
+.sync.is-error {
+  color: var(--danger);
+}
+
+.receipt {
+  margin-top: 12px;
+  border-top: 1px dashed var(--border);
+  padding-top: var(--s-2);
+}
+.receipt__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+  text-align: left;
+  flex-wrap: wrap;
+}
+.receipt__summary {
+  font-weight: var(--w-medium);
+  color: var(--muted);
+}
+.receipt__body {
+  margin-top: 8px;
+  font-size: var(--t-2);
+}
+.receipt__reason {
+  margin: 0 0 8px;
+  color: var(--text-2);
+}
+.receipt__attempts {
+  margin: 0;
+  padding-left: 12px;
+  display: grid;
+  gap: 4px;
+}
+.receipt__attempts li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--s-3);
+}
+.receipt__attempts li.fail {
+  color: var(--danger);
+}
+/* Run 90: the mode is words (*On-device only*), set as the row's label rather than as code. */
+.receipt__attempts .mono {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: var(--w-semibold);
+}
+.receipt__stats {
+  display: inline-flex;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+.receipt__ok {
+  color: var(--good);
+}
+
+.report-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--s-1);
+}
+.report-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+.report-row:hover {
+  background: var(--surface-2);
+}
+.report-row.is-active {
+  border-color: var(--text);
+  background: var(--surface-2);
+}
+.report-row__thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-3);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--muted);
+}
+.report-row__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.report-row__main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.report-row__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
+/* The whole street: under the chip when the row is narrow (320 px, a phone at a large display
+   size) or the text is spaced wider (WCAG 1.4.12), never cut to a few letters. */
+.report-row__area {
+  font-weight: var(--w-semibold);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.report-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: var(--t-1);
+}
+/* Run 91: the row's most urgent need or hazard, in the queue's words, and how many more. */
+.report-row__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
+.report-row__more {
+  font-size: var(--t-1);
+  font-weight: var(--w-semibold);
+  color: var(--muted);
+}
+.dot-sync {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--warn);
+}
+.dot-sync.is-synced {
+  background: var(--good);
+}
+.dot-sync.is-error {
+  background: var(--danger);
+}
+
+/* ---------- command view ---------- */
+.command {
+  display: grid;
+  gap: 16px;
+}
+/* Run 63: the note on what the totals count keeps no margin of its own either: with a paragraph's 1em it stood
+   31 px from the next item, where the grid's gap is 16. */
+.command > #report-window {
+  margin: 0;
+}
+/* Run 62: the one line that goes to the situation report, shown where the report sits under the queue. */
+.sitrep-jump {
+  display: none;
+}
+/* One band of totals, its cells split by hairlines (the grid's 1 px gap shows the border colour). */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.kpi {
+  background: var(--surface);
+  padding: var(--s-3) var(--s-4);
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+.kpi__value {
+  font-size: var(--t-6);
+  font-weight: var(--w-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+.kpi__label {
+  margin-top: var(--s-1);
+  font-weight: var(--w-bold);
+  font-size: var(--t-2);
+}
+.kpi__of {
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.kpi__sub {
+  color: var(--muted);
+  font-size: var(--t-1);
+}
+.kpi--danger .kpi__value {
+  color: var(--danger);
+}
+.kpi--warn .kpi__value {
+  color: var(--major);
+}
+.kpi--device .kpi__value {
+  color: var(--device);
+}
+/* Run 90: a zero or a dash is quiet, so the counts that matter stand out, and Critical, when there are
+   any, is the one tinted tile, as the queue's first row is. */
+.kpi--zero .kpi__value {
+  color: var(--muted);
+}
+.kpi--danger {
+  background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+}
+.kpi--danger .kpi__label {
+  color: var(--danger);
+}
+.sevbar {
+  display: flex;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  gap: 2px;
+  background: var(--surface);
+}
+.sevbar__seg {
+  display: grid;
+  place-items: center;
+  min-width: 6px;
+  color: var(--sev-ink);
+  font-weight: var(--w-bold);
+  font-size: var(--t-2);
+  font-variant-numeric: tabular-nums;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  list-style: none;
+  padding: 0;
+  margin: var(--s-3) 0 0;
+  font-size: var(--t-2);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.legend li.is-zero {
+  color: var(--muted);
+}
+.legend li.is-zero .legend__dot {
+  opacity: 0.45;
+}
+.legend__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-xs);
+}
+/* Practice reports (hosted app, a new incident with no other team): the offer, then the notice. */
+.practice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  /* Run 63: no margin of its own: Command's grid gap spaces it (with 16 px it stood 32 px above the next item). */
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface);
+}
+.practice > .icon {
+  flex: none;
+  color: var(--brand);
+}
+.practice p {
+  flex: 1 1 280px;
+  margin: 0;
+  font-size: var(--t-2);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.practice strong {
+  color: var(--text);
+}
+.practice.is-on {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+}
+.sample-tag {
+  display: inline-block;
+  justify-self: start;
+  margin: 0;
+  padding: 1px var(--s-2);
+  border-radius: var(--radius-xs);
+  border: 1px dashed var(--border-strong);
+  color: var(--muted);
+  font-size: var(--t-1);
+  font-weight: var(--w-bold);
+}
+.pb__practice {
+  margin: 2px 0 0;
+  font-weight: var(--w-bold);
+}
+.sitrep__practice {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  font-size: var(--t-2);
+}
+.sitrep__practice .icon {
+  flex: none;
+  margin-top: 2px;
+}
+/* Next 17 (run 58): a report written before the latest reports came in, under its route line. */
+.sitrep__since {
+  margin: 0 0 8px;
+}
+.sitrep__since .icon {
+  color: var(--warn);
+}
+/* Run 49: the drill, and the take-over it shows (cloud leg cut, Gemini Nano redrafts), in route colours. */
+.sitrep__drill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--s-3);
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-2);
+}
+.takeover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--s-2);
+}
+.takeover__leg {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-size: var(--t-2);
+  font-weight: var(--w-bold);
+  line-height: 1.3;
+}
+.takeover__leg .icon {
+  flex: none;
+}
+.takeover__leg.is-cloud {
+  color: var(--cloud);
+  background: var(--cloud-bg);
+  border-color: var(--cloud-border);
+  border-style: dashed;
+}
+/* Run 94: the leg that took over is said in the device's words; the band above it is the read that happened. */
+.takeover__leg.is-device {
+  padding-inline: 0;
+  border: 0;
+  color: var(--device);
+}
+.takeover__to {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.takeover__arrow {
+  color: var(--text-2);
+}
+/* Run 94: *to*, from the app's own icons (the up arrow, turned), not the font's arrow. */
+.icon--to {
+  transform: rotate(90deg);
+}
+.receipt__to {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.takeover__note {
+  flex-basis: 100%;
+  color: var(--text-2);
+  font-size: var(--t-1);
+}
+.command-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  /* The queue spans the rows; its height goes to the last, flexible one, so the map sits right under the SITREP
+     and the levels (run 109) right under the map. */
+  grid-template-rows: auto auto 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.command-grid > .priority {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+}
+.command-grid > .sitrep {
+  grid-column: 2;
+  grid-row: 1;
+}
+.command-grid > .map-card {
+  grid-column: 2;
+  grid-row: 2;
+}
+.command-grid > .levels-card {
+  grid-column: 2;
+  grid-row: 3;
+}
+.command-grid > .handoff {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+/* Hand off: the team leader's outputs (ICS 213, county files, phone-to-phone files). */
+.handoff__lead {
+  margin: 0 0 var(--s-3);
+}
+.handoff__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--s-4) 24px;
+  align-items: start;
+}
+.handoff__side {
+  display: grid;
+  gap: var(--s-5);
+  align-content: start;
+  min-width: 0;
+}
+.handoff__part {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  min-width: 0;
+}
+.handoff__part h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--t-3);
+}
+.handoff__part h3 .icon {
+  color: var(--muted);
+}
+.handoff__part p {
+  margin: 0;
+}
+.handoff__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-2);
+}
+.handoff__text {
+  font-size: var(--t-1);
+  line-height: 1.5;
+  min-height: 0;
+}
+.handoff__fine {
+  font-size: var(--t-2);
+}
+.handoff__status {
+  padding: 8px var(--s-3);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.handoff__status .icon {
+  vertical-align: -3px;
+  margin-right: 2px;
+  color: var(--brand);
+}
+.handoff-tag {
+  border-style: solid;
+}
+a.btn {
+  text-decoration: none;
+  color: inherit;
+}
+.prio {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.prio__item {
+  /* One layout at every width (run 43, design pass): the tier and level, then the place as the row's
+     title on a line of its own, the summary, the tags across the whole width, and when and where it
+     ran in a quiet last line. A third column for the time and route used to squeeze the rest, so the
+     place jumped between lines from row to row and single tags wrapped alone. */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-4) 0;
+  border-top: 1px solid var(--border);
+}
+.prio__item:first-child {
+  border-top: 0;
+  padding-top: var(--s-1);
+}
+.prio__rank {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+/* Run 90: six critical rows read alike, so the one to reach first is a panel with its place at heading
+   size, critical and high ranks take their tier's colour, and *Person trapped* takes the tier chip's fill. */
+.prio__item.prio--critical:first-child {
+  margin-bottom: var(--s-2);
+  padding: var(--s-4);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+.prio__item.prio--critical:first-child + .prio__item {
+  border-top: 0;
+}
+.prio__item:first-child .prio__area {
+  font-size: var(--t-5);
+  line-height: 1.25;
+}
+.prio__item:first-child .prio__summary {
+  color: var(--text);
+  font-size: var(--t-3);
+}
+.prio--critical .prio__rank {
+  color: var(--danger);
+}
+.prio--high .prio__rank {
+  color: var(--major);
+}
+/* On a phone the panel takes the card's padding, so its text lines up with the rows under it. */
+@media (max-width: 640px) {
+  .prio__item.prio--critical:first-child {
+    margin-inline: calc(-1 * var(--s-2));
+    padding: var(--s-3) var(--s-2);
+  }
+  .prio__item:first-child .prio__area {
+    font-size: var(--t-4);
+  }
+  .prio__item:first-child .prio__summary {
+    font-size: var(--t-2);
+  }
+}
+.prio__main {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.prio__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.prio__area {
+  order: 1;
+  flex-basis: 100%;
+  font-size: var(--t-3);
+  font-weight: var(--w-bold);
+  line-height: 1.3;
+}
+.prio__summary {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--t-2);
+}
+/* Run 112: a Spanish note and its English side by side where the row is wide, one under the other on a phone. */
+.prio__es {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--s-2) var(--s-4);
+  padding-inline-start: var(--s-3);
+  border-inline-start: 2px solid var(--border);
+  font-size: var(--t-2);
+  line-height: 1.45;
+}
+.prio__es p {
+  margin: 0;
+}
+.prio__es-label {
+  display: block;
+  color: var(--muted);
+  font-size: var(--t-1);
+  font-weight: var(--w-semibold);
+}
+.prio__es-why {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-2);
+  line-height: 1.45;
+}
+.prio__call {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-style: italic;
+}
+.prio__call svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+.prio__meta {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--t-1);
+  white-space: nowrap;
+}
+/* Run 47: one chip per row, its tier (the outcome: who to reach first). The level is its dot and a
+   word in its colour; needs and hazards are one plain line with their icons: a need in the danger
+   colour, a hazard's word in the body colour beside its amber icon. So *Person trapped* is the next
+   loudest thing after the tier. Run 50: the result card's needs and hazards (the list right under its
+   level) say it the same way, so a tag reads the same on the card and in the queue; the card's one
+   chip is its level. Run 51: the note preview, while a note is typed, says them the same way (its
+   one chip is the redaction count, the only chip on the no-model line and what the film points at;
+   where it ran is words in its colour, the people count in the body colour), and My reports' level
+   is its dot and word, as in the queue (a waiting row keeps its *Awaiting AI* pill: as grey words it
+   faded beside the street). The Your call box and the second opinion keep their chips. */
+.prio .sev,
+.report-row .sev:not(.sev--pending) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.prio .tags,
+.result__top + .tags {
+  gap: 2px var(--s-4);
+}
+.prio .tag,
+.report-row .tag,
+.result__top + .tags .tag,
+.live .tags .tag,
+.live .tag--people {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.prio .tag--need,
+.report-row .tag--need,
+.result__top + .tags .tag--need,
+.live .tag--need {
+  font-weight: var(--w-bold);
+}
+.prio .tag--hazard,
+.report-row .tag--hazard,
+.result__top + .tags .tag--hazard,
+.live .tag--hazard,
+.live .tag--people {
+  color: var(--text-2);
+  font-weight: var(--w-medium);
+}
+.prio .tag--hazard .icon,
+.report-row .tag--hazard .icon,
+.result__top + .tags .tag--hazard .icon,
+.live .tag--hazard .icon {
+  color: color-mix(in srgb, var(--warn) 85%, var(--text));
+}
+.prio .tag--trapped,
+.report-row .tag--trapped {
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+/* Where it ran, as words in its colour: the row already carries the tier, the level and the tags.
+   My reports' rows say it the same way (run 45): a level chip, then a plain footer. */
+.prio__meta .route-badge,
+.report-row__meta .route-badge,
+.log__head .route-badge,
+div.live > .route-badge {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* Run 54: the latest report to reach the team says, from its own record, that it was made with no
+   signal and how many reports reached the team before it: in words, in the body colour, so a row at the
+   top that arrived last reads as such beside the quieter time and route. */
+.prio__arrival {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-2);
+  font-weight: var(--w-semibold);
+}
+/* Run 108: first come, first served against Lantern's order, worked out from the rows below (stats.ts
+   firstCome). Run 109: it leads the queue, at body size, with its strip (Shift in CommandView): the named
+   report's two places on one track of the ranked reports. The dot moves once, transform only, from the
+   first-come place (the dashed ring stays there) to Lantern's; at rest, and with motion reduced, both show. */
+.fifo {
+  margin: 0 0 var(--s-4);
+  padding: var(--s-3) var(--s-4) var(--s-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.prio__fifo {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-3);
+  font-weight: var(--w-medium);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+/* Run 111: how the line is worked out, under the strip: what first come is, and that code, not an AI, ranks. */
+.fifo__how {
+  margin: var(--s-2) 0 0;
+  color: var(--muted);
+  font-size: var(--t-2);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.shift {
+  --dot: 3rem;
+  container-type: inline-size;
+  position: relative;
+  height: 46px;
+  margin-top: var(--s-3);
+  font-size: var(--t-1);
+  font-weight: var(--w-bold);
+  font-variant-numeric: tabular-nums;
+}
+.shift::before,
+.shift.has-ticks::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--dot) / 2 - 1px);
+  right: calc(var(--dot) / 2 - 1px);
+}
+.shift::before {
+  top: 11px;
+  height: 2px;
+  background: var(--border);
+}
+.shift.has-ticks::after {
+  top: 7px;
+  height: 10px;
+  background: repeating-linear-gradient(to right, var(--border-strong) 0 2px, transparent 2px calc((100% - 2px) / (var(--n) - 1)));
+  opacity: 0.55;
+}
+.shift__ghost,
+.shift__dot {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: var(--dot);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+.shift__ghost {
+  left: calc(var(--f) * (100% - var(--dot)));
+  color: var(--muted);
+}
+.shift__ghost::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 2px dashed var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.shift__dot {
+  left: calc(var(--t) * (100% - var(--dot)));
+  z-index: 2;
+  color: var(--danger);
+}
+.shift__dot b {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--on-danger);
+  box-shadow: 0 0 0 3px var(--surface-2);
+}
+.shift__trail {
+  position: absolute;
+  top: 10px;
+  height: 4px;
+  left: calc(var(--t) * (100% - var(--dot)) + var(--dot) / 2);
+  width: calc((var(--f) - var(--t)) * (100% - var(--dot)));
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--danger), color-mix(in srgb, var(--danger) 15%, transparent));
+  transform-origin: right;
+}
+@keyframes shift-dot {
+  from {
+    transform: translateX(calc((var(--f) - var(--t)) * (100cqi - var(--dot))));
+  }
+}
+@keyframes shift-trail {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes shift-label {
+  from {
+    opacity: 0;
+  }
+}
+.shift.is-on .shift__dot {
+  animation: shift-dot 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) 0.35s both;
+}
+.shift.is-on .shift__trail {
+  animation: shift-trail 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) 0.35s both;
+}
+/* The new place is named once the dot is there, not while it travels over the old one. */
+.shift.is-on .shift__dot > span {
+  animation: shift-label 0.3s ease-out 1.3s both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shift:not(.is-on, .is-rest) .shift__dot {
+    transform: translateX(calc((var(--f) - var(--t)) * (100cqi - var(--dot))));
+  }
+  .shift:not(.is-on, .is-rest) .shift__trail {
+    transform: scaleX(0);
+  }
+  .shift:not(.is-on, .is-rest) .shift__dot > span {
+    opacity: 0;
+  }
+}
+.verified-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: var(--w-semibold);
+  color: var(--good);
+}
+/* The tier is a triage tag: the one place type is set in capitals. */
+.tier {
+  font-size: var(--t-1);
+  font-weight: var(--w-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px var(--s-2);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+}
+/* Run 60: the result card's one chip, the queue's tier at the card's scale; the level beside it is words. */
+.tier--lg {
+  font-size: var(--t-2);
+  padding: 4px var(--s-3);
+}
+.result__top .sev {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--t-3);
+}
+.tier--critical {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+}
+.tier--high {
+  border-color: var(--major);
+  color: var(--major);
+}
+.payload {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 4px;
+  font-size: var(--t-2);
+}
+.payload__promise {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--device);
+  font-weight: var(--w-semibold);
+}
+/* The viewer's own report in the payload: the same bytes, marked in the brand colour (run 28). */
+.payload__mine {
+  background: color-mix(in srgb, var(--brand) 24%, transparent);
+  color: var(--text);
+  border-radius: var(--radius-xs);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.payload__instructions summary {
+  cursor: pointer;
+  color: var(--text-2);
+  padding: var(--s-1) 0;
+}
+.payload__instructions p {
+  margin: var(--s-1) 0 0;
+}
+.payload__text,
+.payload__instructions pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 260px;
+  overflow: auto;
+  margin: 4px 0 0;
+  padding: var(--s-2) 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  font: var(--t-1)/1.5 var(--mono);
+  color: var(--text-2);
+}
+.payload__instructions pre {
+  max-height: none;
+}
+.sitrep__out {
+  margin-top: 12px;
+}
+/* Run 94: once a report is under it, the payload's box keeps its marked lines in view at 7 lines, not 14,
+   so on a laptop the report's first lines come up the screen. */
+.sitrep:has(.sitrep__out) .payload__text {
+  max-height: 144px;
+}
+.sitrep__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: var(--t-2);
+}
+.md h2,
+.md h3,
+.md h4 {
+  font-size: var(--t-3);
+  margin: var(--s-3) 0 var(--s-1);
+  color: var(--text);
+}
+.md h2:first-child,
+.md h3:first-child {
+  margin-top: 4px;
+}
+.md p,
+.md li {
+  margin: 4px 0;
+  color: var(--text);
+}
+.md ol,
+.md ul {
+  padding-left: var(--s-5);
+  margin: 4px 0;
+}
+/* Run 94: the queue's rank as the queue writes it (mono words), not a grey code box. */
+.md .ref {
+  font-family: var(--mono);
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+  color: var(--text-2);
+}
+.map svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.map__bg {
+  fill: var(--bg-2);
+  stroke: var(--border);
+}
+/* Run 94: a quiet solid grid; a dashed line is the route not taken. */
+.map__grid line {
+  stroke: color-mix(in srgb, var(--border) 60%, transparent);
+}
+.map__pt {
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+.map__pulse {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 2;
+  animation: pulse 1.8s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+.sev-fill--destroyed {
+  fill: var(--destroyed);
+}
+.sev-fill--major {
+  fill: var(--major);
+}
+.sev-fill--minor {
+  fill: var(--minor);
+}
+.sev-fill--affected {
+  fill: var(--affected);
+}
+.sev-fill--inaccessible {
+  fill: var(--inaccessible);
+}
+.sev-fill--no_damage {
+  fill: var(--no_damage);
+}
+.map figcaption {
+  font-size: var(--t-1);
+  margin-top: var(--s-1);
+}
+.map {
+  margin: 0;
+  /* Run 94: the ranks sit over the plot, in the plot's own cell, by percent; 100cqi is the plot's width (320 units). */
+  display: grid;
+  position: relative;
+  container-type: inline-size;
+}
+.map > svg,
+.map__rank {
+  grid-area: 1 / 1 / 2 / 2;
+}
+.map__rank {
+  --off: calc(1.72cqi + 4px);
+  position: absolute;
+  transform: translate(var(--off), -50%);
+  font: var(--w-semibold) var(--t-1) / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  pointer-events: none;
+}
+.map__rank.is-critical {
+  --off: calc(2.19cqi + 4px);
+  color: var(--danger);
+}
+.map__rank.is-high {
+  color: var(--major);
+}
+.map__rank.is-left {
+  transform: translate(calc(-100% - var(--off)), -50%);
+}
+
+/* ---------- hybrid view ---------- */
+.hybrid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+/* Phones: the policy table shows its three routing rows until "Show all" is pressed. */
+.policy__more {
+  display: none;
+  min-height: 44px;
+  margin-top: 4px;
+  align-items: center;
+  gap: var(--s-2);
+}
+.policy__more .is-flipped {
+  transform: rotate(180deg);
+}
+@media (max-width: 640px) {
+  .policy__more {
+    display: inline-flex;
+  }
+  .policy:not(.is-all) .kv__extra {
+    display: none;
+  }
+}
+/* Two columns: the tall policy table spans two rows so Test controls sits beside it. */
+@media (min-width: 921px) {
+  .hybrid-grid > .policy {
+    grid-row: span 2;
+  }
+  /* The first row's two cards end level (the model card is shorter than the ledger). */
+  .hybrid-grid > .device,
+  .hybrid-grid > .ledger {
+    align-self: stretch;
+  }
+}
+.split__label {
+  display: block;
+  margin: var(--s-3) 0 var(--s-1);
+}
+.device__status {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  margin-bottom: var(--s-3);
+}
+.device__title {
+  font-weight: var(--w-bold);
+  margin: 0 0 2px;
+  font-size: var(--t-3);
+}
+.device__status p {
+  margin: 0;
+}
+.device__orb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+  margin-top: 4px;
+  background: var(--wait);
+}
+.device__orb.is-available {
+  background: var(--device);
+  box-shadow: 0 0 0 5px var(--device-bg);
+}
+.device__orb.is-downloading,
+.device__orb.is-downloadable {
+  background: var(--brand);
+  box-shadow: 0 0 0 5px var(--brand-glow);
+}
+.device__orb.is-downloading {
+  animation: glow 1.4s ease-in-out infinite;
+}
+.progress {
+  position: relative;
+  height: 22px;
+  border-radius: var(--radius);
+  background: var(--surface-3);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  transition: width 0.3s;
+}
+.progress em {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: var(--t-1);
+  font-weight: var(--w-bold);
+}
+.help {
+  margin-top: 12px;
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.help summary {
+  cursor: pointer;
+  font-weight: var(--w-semibold);
+}
+.help li {
+  margin: var(--s-1) 0;
+}
+.ledger__big {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: var(--s-3);
+}
+.ledger__big > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ledger__num {
+  font-size: var(--t-6);
+  font-weight: var(--w-bold);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ledger__num.is-device {
+  color: var(--device);
+}
+.ledger__num.is-cloud {
+  color: var(--cloud);
+}
+.ledger__num.is-zero {
+  color: var(--device);
+}
+.ledger__label {
+  font-size: var(--t-1);
+  color: var(--muted);
+}
+.split {
+  display: flex;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  gap: 2px;
+  font-size: var(--t-1);
+  font-weight: var(--w-bold);
+}
+.split__device,
+.split__cloud {
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+.split__empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  color: var(--muted);
+  font-weight: var(--w-semibold);
+}
+.split__device {
+  background: var(--device-bg);
+  color: var(--device);
+  box-shadow: inset 0 0 0 1px var(--device-border);
+}
+.split__cloud {
+  background: var(--cloud-bg);
+  color: var(--cloud);
+  box-shadow: inset 0 0 0 1px var(--cloud-border);
+}
+.split > :first-child {
+  border-top-left-radius: var(--radius-sm);
+  border-bottom-left-radius: var(--radius-sm);
+}
+.split > :last-child {
+  border-top-right-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+}
+.matrix__rows {
+  list-style: none;
+  padding: 0;
+  margin: var(--s-3) 0 0;
+  display: grid;
+}
+.matrix__rows li {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--border);
+}
+.matrix__task {
+  display: grid;
+  gap: 2px;
+  font-size: var(--t-2);
+}
+.matrix__task .muted {
+  font-size: var(--t-1);
+}
+.matrix__plan {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  min-width: 0;
+}
+/* Run 94: the route is the row's label in words, not a chip; the reason under it has the route's icon. */
+.mode-pill {
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+  color: var(--text);
+}
+.mode-pill.is-needs_consent {
+  color: color-mix(in srgb, var(--ask) 85%, var(--text));
+}
+.mode-pill.is-defer,
+.mode-pill.is-unavailable {
+  color: var(--muted);
+}
+.kv {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-2);
+  margin-top: var(--s-2);
+}
+.kv th,
+.kv td {
+  text-align: left;
+  padding: var(--s-2) var(--s-2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.kv th {
+  font-weight: var(--w-semibold);
+}
+.kv th code {
+  display: block;
+  margin-top: 2px;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--t-1);
+}
+.kv td.mono {
+  overflow-wrap: anywhere;
+  font-size: var(--t-2);
+}
+/* Run 94: where a value came from, in words (*default*), not a chip. */
+.src {
+  font-size: var(--t-1);
+  font-weight: var(--w-semibold);
+  color: var(--muted);
+}
+.src--remote {
+  color: var(--brand);
+}
+.controls {
+  display: grid;
+  gap: var(--s-3);
+}
+.control {
+  display: grid;
+  gap: var(--s-2);
+}
+.control > small {
+  font-size: var(--t-2);
+}
+.segmented {
+  /* Run 81: the buttons' 44 px hit areas sit under every button's drawn box, so a second row's never
+     takes a tap from the first (the hit-area rule near :focus-visible). */
+  isolation: isolate;
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  gap: 3px;
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  width: fit-content;
+  max-width: 100%;
+}
+ui-segmented-control-item,
+/* Wrappers around a native control (ui-sdk sets the same once it loads; this holds before). */
+ui-button,
+ui-input,
+ui-textarea {
+  display: contents;
+}
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) 12px;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-weight: var(--w-semibold);
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.segmented button.is-on {
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.toggle {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  cursor: pointer;
+}
+.toggle > span {
+  display: grid;
+  gap: 2px;
+}
+.toggle__label {
+  font-weight: var(--w-bold);
+  cursor: pointer;
+}
+ui-field-description {
+  font-size: 0.875em;
+}
+.switch {
+  flex: none;
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 24px;
+  border-radius: var(--radius);
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.switch[data-checked],
+.switch:not(:defined)[checked] {
+  background: var(--action);
+  box-shadow: none;
+}
+.switch__thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition: transform 0.15s;
+}
+.switch[data-checked] .switch__thumb,
+.switch:not(:defined)[checked] .switch__thumb {
+  transform: translateX(16px);
+  background: var(--action-ink);
+}
+.log {
+  grid-column: 1 / -1;
+}
+.log__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.log__list > li {
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--border);
+}
+.log__list > li:first-child {
+  border-top: 0;
+}
+.log__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  font-size: var(--t-2);
+}
+.log__list .receipt {
+  margin-top: var(--s-1);
+  padding-top: var(--s-1);
+}
+/* Run 90: each request is a line of words, the task, where it ran in its colour and the time at the end,
+   with its receipt under it and no rule between the two (pills and a dashed line per row read as a form). */
+.log__head > .muted:last-child {
+  margin-left: auto;
+}
+.log__head strong {
+  font-size: var(--t-3);
+}
+.log__list .receipt {
+  border-top: 0;
+}
+
+/* ---------- overlays ---------- */
+ui-popover,
+ui-popover-trigger,
+ui-popover-close {
+  display: contents;
+}
+/* ui-sdk places it under its trigger, in the top layer. Before ui-sdk has loaded, it sits under the header. */
+ui-popover-content:not(:defined) {
+  position: fixed;
+  top: 72px;
+  left: 16px;
+}
+ui-popover-content:not(:defined):not(.is-open) {
+  display: none;
+}
+.popover {
+  margin: 0;
+  color: inherit;
+  overflow: visible;
+  width: min(420px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--elev-3);
+  padding: 8px 16px;
+  z-index: 40;
+}
+.popover__name {
+  margin: 12px 0 0;
+  font-weight: var(--w-bold);
+  overflow-wrap: anywhere;
+}
+.popover__section {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  justify-items: start;
+}
+.popover__section:last-of-type {
+  border-bottom: 0;
+}
+.popover__section .field {
+  width: 100%;
+}
+.popover__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  padding: var(--s-1);
+}
+.copy {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.copy input {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-2);
+}
+ui-dialog,
+ui-dialog-close,
+ui-alert-dialog,
+ui-alert-dialog-close {
+  display: contents;
+}
+/* The dialog's content is the whole overlay. Once ui-sdk opens it in the top layer, these also undo the
+   browser's popover defaults (fit-content size, auto margins, border, Canvas colors). */
+.modal {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  /* A panel taller than a short phone (320×640 in Spanish, the photo question since run 55) scrolls
+     rather than hiding its last buttons below the screen. */
+  overflow: visible auto;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 60;
+}
+.modal::backdrop {
+  background: transparent;
+}
+/* Run 88: the lock leads the question on one row, the question one step up the scale, and one 16 px
+   rhythm down the panel (the size line, the reasons, the demo line, the answers). */
+.modal__panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-4) var(--s-3);
+  width: min(500px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--elev-3);
+}
+.modal__panel > * {
+  grid-column: 1 / -1;
+}
+.modal__panel > .modal__icon,
+.modal__panel > .modal__title {
+  grid-column: auto;
+}
+.modal__title {
+  display: block;
+  margin: 0;
+  font-size: var(--t-5);
+  font-weight: var(--w-bold);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.modal__body {
+  display: block;
+  color: var(--text-2);
+  margin: 0;
+}
+/* Run 55: what a yes sends, as a figure, before the reasons. */
+.modal__size {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-2);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--cloud-border);
+  background: var(--cloud-bg);
+  color: var(--text);
+  font-weight: var(--w-semibold);
+}
+.modal__size .icon {
+  flex: none;
+  margin-top: 3px;
+  color: color-mix(in srgb, var(--cloud) 88%, var(--text));
+}
+.modal__icon {
+  display: grid;
+  margin-top: 3px;
+  color: var(--brand);
+}
+.modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+}
+/* Long labels (e.g. in Spanish) wrap inside the button instead of widening the dialog. */
+.modal__actions .btn {
+  white-space: normal;
+  max-width: 100%;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .modal__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .modal__actions .link-btn {
+    align-self: center;
+    min-height: 44px;
+  }
+}
+.toasts {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  z-index: 70;
+  width: min(460px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius);
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--elev-2);
+  font-size: var(--t-2);
+  animation: rise var(--dur-enter) var(--ease-enter);
+}
+.toast--success .icon {
+  color: var(--good);
+}
+.toast--warn .icon,
+.toast--error .icon {
+  color: var(--warn);
+}
+.toast--info .icon {
+  color: var(--brand);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* Run 113 (demo): a teammate's report that just arrived, until it is opened, closed or left. Under any toast, clear of a phone's tab bar. */
+.arrival-live {
+  position: fixed;
+  right: var(--s-5);
+  bottom: var(--s-5);
+  z-index: 65;
+  width: min(400px, calc(100vw - 32px));
+  pointer-events: none;
+}
+/* While a dialog or sheet is open it waits, rather than show dimmed behind the backdrop; run 115: and while a toast
+   is up, so one floating message shows at a time (src/demo/boot.tsx holds its first showing the same way). */
+body:has(.modal) .arrival-live,
+body:has(.toast) .arrival-live {
+  visibility: hidden;
+}
+.arrival {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: start;
+  padding: var(--s-4);
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--elev-3);
+  font-size: var(--t-2);
+  pointer-events: auto;
+  animation: rise var(--dur-enter) var(--ease-enter);
+}
+.arrival > .icon {
+  margin-top: 3px;
+  color: var(--brand);
+}
+.arrival__body {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.arrival__body p {
+  margin: 0;
+}
+.arrival__lead {
+  font-size: var(--t-3);
+}
+.arrival__how {
+  color: var(--text-2);
+}
+.arrival__open {
+  justify-self: start;
+}
+.arrival__close {
+  margin: -8px -8px 0 0;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 920px) {
+  .field-grid,
+  .command-grid,
+  .hybrid-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .command-grid {
+    grid-template-rows: none;
+  }
+  .sitrep-jump {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--t-2);
+    font-weight: var(--w-semibold);
+    text-align: left;
+    cursor: pointer;
+  }
+  .sitrep-jump .muted {
+    font-weight: var(--w-medium);
+  }
+  .sitrep-jump > .icon {
+    flex: none;
+    color: var(--brand);
+  }
+  .sitrep-jump > .icon:last-child {
+    margin-left: auto;
+    color: var(--muted);
+  }
+  .command-grid > .priority,
+  .command-grid > .sitrep,
+  .command-grid > .map-card,
+  .command-grid > .levels-card,
+  .command-grid > .handoff {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .handoff__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .log {
+    grid-column: auto;
+  }
+}
+@media (max-width: 640px) {
+  /* Run 61: on a phone the priority queue comes first, above the totals, so R01 is on the first screen.
+     The grid's cards join .command's one column; the notes that say what the totals count stay on top. */
+  .command {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .command-grid {
+    display: contents;
+  }
+  .command > .practice,
+  .command > #report-window,
+  .command > .print-brief {
+    order: -2;
+  }
+  .command-grid > .priority,
+  .command > .sitrep-jump {
+    order: -1;
+  }
+  .command > .sitrep-jump {
+    margin-bottom: -6px;
+  }
+  .handoff__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root {
+    /* The room kept under the page for the fixed bottom tab bar. */
+    --tabbar-room: 96px;
+    /* A control reached by Tab (or scrolled to) stops above the tab bar, never under it. */
+    scroll-padding-bottom: var(--tabbar-room);
+    /* The header scrolls away on a phone: nothing sticks at the top. */
+    scroll-padding-top: 0;
+  }
+  .app {
+    padding: 0 16px var(--tabbar-room);
+  }
+  .topbar {
+    /* Phones: the header scrolls away; the bottom tab bar stays. Relative, not static, so its z-index
+       holds: the backdrop blur makes it a stacking context, and the incident menu's fallback (no ui-sdk,
+       fixed inside the header) was painted under the tour card below it (run 15). */
+    position: relative;
+    padding-top: 10px;
+    background: none;
+  }
+  /* The header's blur makes it the fallback menu's containing block, so this is from the header's left
+     edge and top: the menu keeps the page's 16 px gutters and opens just under the incident name. */
+  ui-popover-content:not(:defined) {
+    top: 52px;
+    left: 0;
+  }
+  .card {
+    scroll-margin-top: 12px;
+  }
+  .pills {
+    width: 100%;
+    gap: 6px;
+  }
+  /* Tight enough that Spanish fits one row in the state a real phone has (no built-in AI). */
+  .pill {
+    font-size: var(--t-1);
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  /* Docked to the bottom edge like a native tab bar; the current view's icon sits in an ink pill. */
+  .tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    margin: 0;
+    z-index: 30;
+    justify-content: space-around;
+    gap: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  /* Phones: icon over label, like a native tab bar; leaves room for longer words (e.g. Spanish). */
+  .tab {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 4px 2px;
+    font-size: var(--t-1);
+    line-height: 1.15;
+    white-space: nowrap;
+    background: none;
+  }
+  .tab .icon {
+    box-sizing: content-box;
+    padding: 4px 18px;
+    border-radius: var(--radius);
+  }
+  .tab:hover,
+  .tab.is-on,
+  .tab.is-on:hover {
+    background: none;
+    box-shadow: none;
+    color: var(--text);
+  }
+  .tab.is-on .icon {
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1.5px var(--text);
+  }
+  .tab__badge {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
+    min-width: 17px;
+    height: 17px;
+    font-size: var(--t-1);
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kpi {
+    padding: var(--s-3);
+  }
+  .kpi__value {
+    font-size: var(--t-6);
+  }
+  .row-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ledger__big {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .facts--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .matrix__rows li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toasts {
+    bottom: 86px;
+  }
+  .arrival-live {
+    right: 16px;
+    bottom: 86px;
+  }
+  .brand__incident {
+    max-width: 60vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- demo mode (static build only) ---------- */
+/* Run 59: the demo's one device switch, on a phone or tablet only (Demo.tsx, HandheldSwitch). */
+.handheld {
+  margin: 0 0 var(--s-3);
+}
+/* Run 115: a quiet second way in (the tour's Assess an example is the first screen's one primary button). */
+.handheld__btn {
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.handheld__btn:hover {
+  color: var(--text);
+  background: transparent;
+}
+/* One line at 320 in Spanish too, so the tour's Assess an example stays above the tab bar at 320 × 640. */
+@media (max-width: 340px) {
+  /* Run 62: room for the jump's words on one line (the card it goes to has the same icon). */
+  .sitrep-jump > .icon:first-child {
+    display: none;
+  }
+  .handheld__btn {
+    padding-inline: 8px;
+    font-size: var(--t-1);
+    gap: var(--s-2);
+  }
+}
+.demo-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.demo-banner__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+  color: var(--text);
+  font-weight: var(--w-bold);
+}
+.demo-banner__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-xs);
+  background: var(--mark);
+}
+.demo-banner__text {
+  flex: 1;
+  min-width: 0;
+}
+.demo-banner__short {
+  display: none;
+}
+.demo-banner__btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-weight: var(--w-semibold);
+  font-size: var(--t-2);
+  cursor: pointer;
+}
+.demo-banner__btn:hover {
+  background: var(--surface-2);
+}
+.modal--sheet {
+  align-items: center;
+}
+.sheet {
+  width: min(760px, 100%);
+  max-height: min(860px, calc(100dvh - 32px));
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--elev-3);
+  overflow: hidden;
+}
+.sheet__head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: var(--s-4) var(--s-7) 12px var(--s-5);
+  border-bottom: 1px solid var(--border);
+}
+.sheet__title {
+  display: block;
+  font-weight: var(--w-bold);
+  margin: 0;
+  font-size: var(--t-4);
+}
+.sheet__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  cursor: pointer;
+}
+.sheet__body {
+  padding: 16px var(--s-5) 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet__body:focus-visible {
+  outline-offset: -2px;
+}
+.sheet__lead {
+  margin: 0 0 var(--s-3);
+  color: var(--text-2);
+}
+.sheet__h3 {
+  margin: var(--s-4) 0 var(--s-1);
+  font-size: var(--t-3);
+}
+.sheet__control {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 var(--s-1);
+}
+.sheet__foot {
+  font-size: var(--t-2);
+  margin: var(--s-3) 0 var(--s-1);
+}
+.sheet__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  padding: 12px var(--s-5) calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.truth {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.truth__col {
+  padding: 12px var(--s-4);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.truth__col h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-1);
+  font-size: var(--t-2);
+}
+.truth__col--sim h3 {
+  color: var(--brand);
+}
+.truth__col--real h3 {
+  color: var(--device);
+}
+.truth__col--sim {
+  border-color: rgba(246, 183, 60, 0.35);
+}
+.truth__col--real {
+  border-color: var(--device-border);
+}
+.truth__col ul {
+  margin: 0;
+  padding-left: var(--s-4);
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.truth__col li {
+  margin: var(--s-1) 0;
+}
+.truth__col strong {
+  color: var(--text);
+}
+/* The About dialog's "Try this" list. (It was class="tour" until run 14, and its li margin leaked
+   into the quick tour's stepper.) */
+.try-list {
+  margin: 0;
+  padding-left: var(--s-5);
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.try-list li {
+  margin: var(--s-2) 0;
+}
+.try-list .link-btn {
+  font-weight: var(--w-bold);
+}
+
+@media (max-width: 640px) {
+  .demo-banner {
+    padding: 6px 0;
+    gap: 8px;
+  }
+  .demo-banner__long {
+    display: none;
+  }
+  .demo-banner__short {
+    display: inline;
+  }
+  .demo-banner__text {
+    font-size: var(--t-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .demo-banner__btn {
+    padding: 6px 10px;
+  }
+  .modal--sheet {
+    align-items: end;
+    padding: 0;
+  }
+  .sheet {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-bottom: 0;
+  }
+  .sheet__head {
+    padding: 16px var(--s-7) var(--s-2) 16px;
+  }
+  .sheet__body {
+    padding: var(--s-3) 16px var(--s-1);
+  }
+  .sheet__actions {
+    padding: var(--s-2) 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .sheet__actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .truth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 340px) {
+  .demo-banner__text {
+    display: none;
+  }
+  .demo-banner {
+    justify-content: space-between;
+  }
+}
+
+/* Routing policy on phones: label + key on one line, then value + source, so identifiers like
+   prefer_on_device and gemini-3.5-flash-lite never break mid-word. */
+@media (max-width: 640px) {
+  .kv,
+  .kv tbody {
+    display: block;
+  }
+  .kv tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--s-3);
+    row-gap: var(--s-1);
+    padding: var(--s-2) 2px;
+    border-bottom: 1px solid var(--border);
+  }
+  .kv th,
+  .kv td {
+    padding: 0;
+    border: 0;
+  }
+  .kv th {
+    grid-column: 1 / -1;
+  }
+  .kv td.mono {
+    overflow-wrap: break-word;
+    color: var(--text);
+    font-size: var(--t-2);
+  }
+}
+
+.log__more {
+  margin-top: var(--s-2);
+}
+
+/* ---------- printable SITREP briefing (Command → Print / PDF) ---------- */
+.sitrep__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.print-brief,
+.pb__demo {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 11mm 12mm;
+  }
+  .tabs,
+  .skip {
+    display: none !important;
+  }
+  html.printing-brief,
+  html.printing-brief body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  html.printing-brief .app {
+    padding: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  html.printing-brief .app > :not(main),
+  html.printing-brief .command > :not(.print-brief) {
+    display: none !important;
+  }
+  html.printing-brief .main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  html.printing-brief .print-brief {
+    display: block;
+    color: #111;
+    font-size: 9.8pt;
+    line-height: 1.38;
+  }
+  html.printing-brief .app.is-demo .pb__demo {
+    display: block;
+    margin: 10px 0 0;
+    font-weight: var(--w-bold);
+  }
+}
+
+/* The briefing itself: printed (above), or shown on a paper card where printing is blocked. */
+.pb__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  border-bottom: 2px solid #111;
+  padding-bottom: 8px;
+}
+.pb__head h1 {
+  margin: 2px 0 0;
+  font-size: 18pt;
+  letter-spacing: -0.01em;
+}
+.pb__kicker {
+  margin: 0;
+  font-size: 8.5pt;
+  font-weight: var(--w-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a5a00;
+}
+.pb__when {
+  margin: 0;
+  text-align: right;
+  font-size: 8.5pt;
+  color: #444;
+}
+.pb__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: var(--s-2) 0 4px;
+}
+.pb__kpis li {
+  border: 1px solid #bbb;
+  border-radius: var(--radius-sm);
+  padding: var(--s-1) 8px;
+  font-size: 9pt;
+  color: #333;
+}
+.pb__kpis strong {
+  display: block;
+  font-size: 16pt;
+  color: #111;
+}
+.pb__levels {
+  margin: 0 0 var(--s-2);
+  font-size: 9pt;
+  color: #333;
+}
+.pb__sitrep h2,
+.pb__sitrep h3,
+.pb__sitrep h4,
+.print-brief > h2 {
+  font-size: 10.8pt;
+  margin: var(--s-2) 0 2px;
+  color: #111;
+  break-after: avoid;
+}
+.pb__sitrep p,
+.pb__sitrep ul,
+.pb__sitrep ol {
+  margin: 0 0 2px;
+}
+.pb__sitrep p,
+.pb__sitrep li {
+  color: #111;
+}
+.pb__sitrep code,
+.pb__sitrep .ref {
+  background: none;
+  border: 1px solid #bbb;
+  color: #111;
+  padding: 0 3px;
+}
+/* The print sheet keeps its own ref at its print scale (the screen's is words since run 94). */
+.pb__sitrep .ref {
+  font-size: 0.82em;
+  font-weight: 400;
+  border-radius: var(--radius-xs);
+}
+.pb__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.6pt;
+}
+.pb__table td.mono {
+  font-size: 8.2pt;
+  line-height: inherit;
+  white-space: nowrap;
+}
+.pb__table th,
+.pb__table td {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #ccc;
+  padding: 3px 8px 3px 0;
+  color: #111;
+}
+.pb__table th {
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1.5px solid #111;
+}
+.pb__table tr {
+  break-inside: avoid;
+}
+.pb__foot {
+  margin-top: 12px;
+  padding-top: var(--s-1);
+  border-top: 1px solid #bbb;
+  font-size: 8pt;
+  color: #444;
+}
+.pb__tablewrap {
+  overflow-x: auto;
+}
+.paper {
+  background: #fff;
+  color: #111;
+  border-radius: var(--radius-sm);
+  padding: var(--s-4) 16px var(--s-3);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.25),
+    0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.print-brief.is-screen {
+  display: block;
+  color: #111;
+  font-size: 13px;
+  line-height: 1.42;
+}
+.app.is-demo .print-brief.is-screen .pb__demo {
+  display: block;
+  margin: 10px 0 0;
+  font-weight: var(--w-bold);
+}
+@media (max-width: 600px) {
+  .print-brief.is-screen .pb__head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .print-brief.is-screen .pb__when {
+    text-align: left;
+  }
+  .print-brief.is-screen .pb__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.csv-preview {
+  width: 100%;
+  min-height: 220px;
+  padding: var(--s-2) 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--t-1);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* Field note header: label + note language switch */
+.field__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.field__head .segmented button {
+  padding: 4px var(--s-3);
+  font-size: var(--t-1);
+}
+.field__hint {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  margin: 0;
+  font-size: var(--t-2);
+}
+.field__hint .icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--brand);
+}
+.device__langs {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  margin: var(--s-1) 0 0;
+  font-size: var(--t-1);
+  color: var(--muted);
+}
+.device__where {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  margin: var(--s-1) 0 0;
+  font-size: var(--t-1);
+  color: var(--muted);
+}
+.device__where .icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.popover__note {
+  margin: 4px 0 0;
+  font-size: var(--t-2);
+}
+
+/* Run 65, widened in run 78: wherever the title, *Print / PDF* and Generate don't fit on one line (the
+   Spanish needs 508 px of the header; a laptop at 1024 gives it 427, a phone at 420 gives it 354), the
+   actions have a row of their own from the start, so the card doesn't grow 35 px when *Print / PDF* joins
+   Generate as a report lands, nor shrink as the next one starts (the drill). */
+#sitrep > .card__head {
+  container-type: inline-size;
+}
+@container (max-width: 519px) {
+  #sitrep > .card__head > .card__actions {
+    flex-basis: 100%;
+  }
+}
+/* Run 65: on a phone *Print / PDF* reads *PDF* (its name stays *Print / PDF*), so both fit on the row at
+   320 px, in Spanish too. */
+@media (max-width: 419px) {
+  .pdf-verb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  /* Run 66: the report's route label keeps one shape from *writing…* to done. *Firebase AI Logic* has a
+     line of its own, under where it runs (at 360 it wrapped there while writing and not once done, so the
+     report moved up 16 px as it finished; at 320 in Spanish a two-line pill read as a lozenge). Since run 94
+     the label is a band at every width, with the result card's. */
+  .sitrep__meta .route-badge__sdk {
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-left: var(--s-4);
+  }
+}
+
+/* ---------- quick tour (first visit: judges, new volunteers) ---------- */
+/* Run 63: the queue header's *Export CSV* reads *CSV* under 375 px, so the title and the button share a line. */
+@media (max-width: 374px) {
+  .csv-verb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.tour {
+  position: relative;
+  margin: 0 0 var(--s-4);
+  padding: var(--s-3) 16px 16px;
+  /* Until run 14 these came from the About list's rule (then also class="tour"); kept as they were. */
+  font-size: var(--t-2);
+  color: var(--text-2);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--brand) 50%, var(--border));
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.tour.is-complete {
+  border-color: var(--device-border);
+}
+.tour__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* The minimized tour's progress (run 93: the open tour has the stepper under its title instead). */
+.tour__ring {
+  flex: none;
+}
+.tour__ring-bg,
+.tour__ring-fg {
+  fill: none;
+  stroke-width: 3.5;
+}
+.tour__ring-bg {
+  stroke: var(--surface-3);
+}
+.tour__ring-fg {
+  stroke: var(--brand);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.5s;
+}
+.is-complete .tour__ring-fg {
+  stroke: var(--device);
+}
+.tour__heading {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.tour__heading h2 {
+  margin: 0;
+  font-size: var(--t-3);
+  font-weight: var(--w-bold);
+}
+.tour__count {
+  font-size: var(--t-1);
+  color: var(--muted);
+}
+/* A state, so words beside their icon as the header's states are (run 52); boxes are for controls. */
+.tour__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--device);
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+  white-space: nowrap;
+}
+.tour__tools {
+  display: flex;
+  gap: 2px;
+  /* Each button's grown hit area paints behind both buttons, so neither takes the other's taps. */
+  isolation: isolate;
+}
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.icon-btn__bar {
+  width: 13px;
+  height: 2px;
+  border-radius: var(--radius-xs);
+  background: currentColor;
+}
+.tour__steps {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.tour__steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: var(--s-2);
+  border-top: 3px solid var(--surface-3);
+  color: var(--muted);
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+  min-width: 0;
+}
+.tour__steps li.is-done {
+  border-top-color: var(--device);
+  color: var(--text-2);
+}
+.tour__steps li.is-now {
+  border-top-color: var(--brand);
+  color: var(--text);
+}
+.tour__dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: var(--surface-3);
+  font-size: var(--t-1);
+  font-weight: var(--w-bold);
+}
+.is-done .tour__dot {
+  background: var(--device);
+  color: var(--seg-ink);
+}
+.is-now .tour__dot {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.tour__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tour__device {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: var(--s-2) 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.tour__device > .icon {
+  margin-top: 2px;
+  color: var(--device);
+}
+.tour__device.is-cloud > .icon {
+  color: var(--cloud);
+}
+.tour__device p {
+  margin: 0;
+}
+.tour__device strong {
+  color: var(--text);
+}
+.tour__device .btn {
+  margin-top: 8px;
+}
+.progress--thin {
+  height: 6px;
+  margin: 8px 0 0;
+}
+.tour__lead {
+  margin: var(--s-2) 0 0;
+  color: var(--text-2);
+  font-size: var(--t-3);
+  line-height: 1.5;
+}
+.tour__what {
+  margin: 0;
+  max-width: 78ch;
+}
+/* Run 103: the demo lead's before and after, each named in the text's own color. */
+.tour__what strong {
+  color: var(--text);
+  font-weight: var(--w-semibold);
+}
+/* Run 46: the lead, then the queue's top report beside it (below it where there's no room), live. */
+.tour__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px var(--s-4);
+}
+.tour__first {
+  margin: 0;
+}
+/* Run 47: on an empty incident, the line offers the practice reports instead; a link's weight, the
+   line's height (no padding), so the first screen doesn't grow. */
+.tour__try {
+  padding: 0;
+  font: inherit;
+  line-height: inherit;
+  font-weight: var(--w-semibold);
+}
+.tour__top:focus {
+  outline: none;
+}
+.tour__top:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+.tour__first-area {
+  color: var(--text);
+  font-weight: var(--w-semibold);
+}
+/* The hybrid split: two lanes side by side, each its route's icon and coloured label (the same mix as the
+   badges' text), like every other line that explains where AI runs; a box is kept for a read that happened. */
+.tour__split {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.tour__split li {
+  --lane: var(--device);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.tour__split li.is-cloud {
+  --lane: var(--cloud);
+}
+.tour__split .icon {
+  flex: none;
+  margin-top: 3px;
+  color: color-mix(in srgb, var(--lane) 88%, var(--text));
+}
+.tour__split .tour__wide {
+  display: block;
+}
+/* Phones get the short form of the lead (below). */
+.tour__narrow {
+  display: none;
+}
+.tour__where {
+  font-weight: var(--w-semibold);
+}
+/* Run 109: on a laptop step 1 leads with its before and after, a step above the rest on a wider measure (so no more
+   lines), the two lanes under it a step quieter, and the step's one action at full size. Step 2 on keeps the small
+   button: the result card's receipt stays above the fold at 1440 × 900. */
+@media (min-width: 1100px) {
+  .tour__what {
+    max-width: 62rem;
+    font-size: var(--t-4);
+    line-height: 1.45;
+  }
+  .tour__split {
+    margin-top: var(--s-3);
+    gap: var(--s-5);
+    font-size: var(--t-2);
+  }
+  .tour:has(.tour__lead) .tour__go {
+    min-height: 44px;
+    padding-inline: var(--s-5);
+    font-size: var(--t-3);
+  }
+}
+.tour__where.is-device {
+  color: color-mix(in srgb, var(--device) 88%, var(--text));
+}
+.tour__where.is-cloud {
+  color: color-mix(in srgb, var(--cloud) 88%, var(--text));
+}
+.tour__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  margin-top: 12px;
+}
+.tour__result {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--device);
+  font-size: var(--t-2);
+  font-weight: var(--w-semibold);
+}
+.tour__result .icon {
+  margin-top: 2px;
+}
+/* Run 104 (demo build only): the before and after in two lines over step 1's button, on a phone only: a wider
+   screen's tour lead says it in full. */
+/* Run 115: the phone's step 1 opens on it, a size up from everything else in the card. */
+.tour__ba {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-4);
+  line-height: 1.4;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.tour__ba strong {
+  font-weight: var(--w-bold);
+}
+@media (min-width: 641px) {
+  .tour__ba {
+    display: none;
+  }
+}
+/* Run 106 (demo build only): one bad night, the before and after as a pattern, once the first card is in. On a wide
+   screen it fills the header's empty middle in two lines, no taller than the title and count beside it, so step 2 is
+   no taller and the card's receipt still fits 1440x900; narrower, a row of its own under them. */
+.tour__night {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-2);
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.tour__head:has(.tour__night) .tour__heading {
+  flex: none;
+}
+.tour__night summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.tour__night summary::-webkit-details-marker {
+  display: none;
+}
+.tour__night summary .icon {
+  flex: none;
+  margin-top: 1px;
+}
+.tour__night summary .icon:last-child {
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+.tour__night[open] summary .icon:last-child {
+  transform: rotate(180deg);
+}
+.tour__night strong {
+  color: var(--text);
+  font-weight: var(--w-semibold);
+}
+.tour__night p {
+  margin: 6px 0 0 23px;
+}
+@media (max-width: 1099px) {
+  .tour__head:has(.tour__night) {
+    flex-wrap: wrap;
+  }
+  .tour__head:has(.tour__night) .tour__heading {
+    flex: 1;
+  }
+  .tour__night {
+    order: 9;
+    flex-basis: 100%;
+  }
+}
+/* Run 107 (demo build only): on a phone or tablet at 640 px and under, one bad night is a band over the first card's
+   title (NightStrip), open, and the tour header's closed version gives way to it; elsewhere the header keeps it. The
+   card is a column only then, so the band can lead it (order) while the title stays first for screen readers. The
+   strip's resting state is Lantern's order, so with motion reduced (or played once already) that is what shows; the
+   animations run from the arrivals to it: each bar fades in in arrival order, the scripted triage gives it its height
+   (its score) and colour (red when Critical), then all move to their place on Lantern's list. Transform and opacity
+   only, inside a strip of fixed height. */
+.result > .night {
+  display: none;
+}
+@media (max-width: 640px) {
+  :root:has(#result > .night) .tour__night {
+    display: none;
+  }
+  .result:has(> .night) {
+    display: flex;
+    flex-direction: column;
+  }
+  .result > .night {
+    display: block;
+    order: -1;
+    margin: calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) var(--s-3);
+    padding: 10px var(--s-4) var(--s-2);
+    border-bottom: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+    background: var(--surface-2);
+    /* Sized to the card (13 px at 390, 12 at 360), so the reason keeps one line in Spanish too. */
+    font-size: clamp(var(--t-1), 4.05cqi, var(--t-2));
+    line-height: 1.35;
+    color: var(--text-2);
+  }
+}
+.night p {
+  margin: 0;
+}
+.night strong,
+.night__title {
+  color: var(--text);
+  font-weight: var(--w-semibold);
+}
+.night__title {
+  font-size: var(--t-2);
+}
+.night__title span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.night__strip {
+  display: flex;
+  align-items: flex-end;
+  height: 26px;
+  margin-top: 6px;
+  border-bottom: 1px solid var(--border-strong);
+}
+/* Both orders share the axis: first to last arrival, then first to last on Lantern's list. */
+.night__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: var(--t-1);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.night__bar {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  justify-content: center;
+  transform: translateX(calc(var(--d) * 100%));
+  animation:
+    night-in 0.2s calc(0.3s + var(--i) * 12ms) both,
+    night-rank 0.9s 2.3s var(--ease-enter) both;
+}
+.night__bar i {
+  width: 70%;
+  height: calc(var(--h) * 1px);
+  border-radius: 1px 1px 0 0;
+  background: var(--border-strong);
+  transform-origin: bottom;
+  animation: night-triage 0.25s calc(1.45s + var(--i) * 6ms) both;
+}
+.night__bar.is-critical i {
+  background: var(--danger);
+}
+/* The report that arrived last of the Critical ones: a ring and a dot over it, carried along. */
+.night__bar.is-it {
+  z-index: 1;
+}
+.night__bar.is-it i {
+  width: 100%;
+  box-shadow:
+    0 0 0 1px var(--surface-2),
+    0 0 0 2.5px var(--text);
+}
+.night__bar.is-it::before {
+  content: '';
+  position: absolute;
+  bottom: calc(var(--h) * 1px + 4px);
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--text);
+  animation: night-dot 0.25s calc(1.45s + var(--i) * 6ms) both;
+}
+.night.is-still .night__bar,
+.night.is-still .night__bar i,
+.night.is-still .night__bar::before {
+  animation: none;
+}
+@keyframes night-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes night-rank {
+  from {
+    transform: none;
+  }
+}
+@keyframes night-triage {
+  from {
+    transform: scaleY(calc(6 / var(--h)));
+    background: var(--border-strong);
+  }
+}
+/* The dot rides on its bar's top as triage gives the bar its height (it would float over the 6 px stub). */
+@keyframes night-dot {
+  from {
+    transform: translateY(calc((var(--h) - 6) * 1px));
+  }
+}
+/* One sentence a line: where it arrived, then Lantern's place for it, its colon leading to the reason. */
+.night__head > span {
+  display: block;
+}
+.night strong {
+  white-space: nowrap;
+}
+.night__why {
+  color: var(--text);
+  font-weight: var(--w-semibold);
+}
+.night__src {
+  margin-top: 2px;
+  font-size: var(--t-1);
+  color: var(--muted);
+}
+/* Only beside a phone's no-signal sentence (.tour__hint): other device lines (a simulated laptop, Not downloaded,
+   the route override) are longer or say something more pressing, and keep the room they had. */
+.tour:not(:has(.tour__hint)) .tour__ba {
+  display: none;
+}
+/* The step's own title would repeat the stepper's highlighted label (wider screens) or the count
+   line's (phones, run 14): kept for screen readers (the live region announces it), hidden on screen. */
+.tour__now h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.tour__count-step,
+.tour__detail-short {
+  display: none;
+}
+.tour__now p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--t-2);
+  max-width: 78ch;
+}
+.tour__go {
+  justify-self: end;
+}
+.tour__finish {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.tour__recap {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.tour__recap li {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+}
+.tour__recap .icon {
+  margin-top: 3px;
+  color: var(--device);
+}
+.tour__finish .btn-row {
+  align-items: center;
+}
+.tour--min {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: var(--s-1) var(--s-2) var(--s-1) 8px;
+}
+.tour__expand {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  min-height: 42px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tour__expand > .icon {
+  margin-left: auto;
+  color: var(--muted);
+}
+.tour__min-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+  font-size: var(--t-2);
+}
+.tour__min-text span {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.footer__tour {
+  margin: 0 0 10px;
+  display: flex;
+  justify-content: center;
+}
+.sheet__tour {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 2px 0 16px;
+  font-size: var(--t-2);
+}
+/* A step was checked off while the tour card is out of view: say so, and bring it back on tap.
+   Top of the screen, so it never sits on the toasts or the phone tab bar (both at the bottom). */
+.tour-nudge {
+  position: fixed;
+  top: 78px; /* below the sticky desktop header */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--device-border);
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: var(--elev-2);
+  font: inherit;
+  font-size: var(--t-2);
+  text-align: left;
+  cursor: pointer;
+  animation: nudge-in var(--dur-enter) var(--ease-enter);
+}
+.tour-nudge .icon:first-child {
+  color: var(--device);
+  flex: none;
+}
+.tour-nudge .icon:last-child {
+  color: var(--brand);
+  flex: none;
+}
+.tour-nudge:hover {
+  border-color: var(--brand);
+}
+@keyframes nudge-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+/* Run 115: on a phone, a full-width bar from the very top, so nothing scrolled under it (the form's
+   clipped Assess damage button, after the yes) shows round its ends. */
+@media (max-width: 640px) {
+  .tour-nudge {
+    top: 0;
+    left: 0;
+    right: 0;
+    transform: none;
+    max-width: none;
+    justify-content: center;
+    min-height: 54px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    animation-name: nudge-drop;
+  }
+}
+@keyframes nudge-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media print {
+  .tour-nudge {
+    display: none !important;
+  }
+}
+/* The tour points at a real control instead of pressing it: a steady ring plus a soft pulse. */
+.is-spotlit {
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+  animation: spotlit 1.1s ease-out 2;
+}
+@keyframes spotlit {
+  0% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 22px color-mix(in srgb, var(--brand) 0%, transparent);
+  }
+}
+@media (max-width: 640px) {
+  .tour {
+    padding: 12px 12px var(--s-3);
+  }
+  .tour__head {
+    gap: var(--s-2);
+  }
+  .tour__chip {
+    display: none; /* the header pill already says it */
+  }
+  /* A phone's first screen is mostly this card. The stepper is four bars: the header says "Step 1
+     of 4" and the bars show progress, so numbered dots would say it a third time. The labels stay
+     for screen readers. Color is not the only cue: the current step's bar is taller (in light mode
+     done and now are both dark, a green and a brown), and upcoming bars are pale in light mode and
+     dim in dark mode, so done and upcoming differ in lightness. */
+  .tour__time {
+    display: none;
+  }
+  /* The step's name joins the count ("Step 1 of 4: Assess a home"), and with no built-in AI the
+     setup panel keeps to one short line: the lead above already says where Gemini Nano runs. */
+  .tour__count-step {
+    display: inline;
+  }
+  .tour__detail-long {
+    display: none;
+  }
+  .tour__detail-short {
+    display: inline;
+  }
+  .tour__steps {
+    margin-top: 12px;
+    gap: var(--s-2);
+    align-items: center;
+  }
+  .tour__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .tour__dot {
+    display: none;
+  }
+  .tour__steps li {
+    padding-top: 0;
+    border-top-width: 4px;
+    border-radius: var(--radius);
+  }
+  .tour__steps li.is-now {
+    border-top-width: 10px;
+  }
+  .tour__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Run 88: on a phone the step's one tap is the first screen's main action: full size and full width
+     (the tour's other buttons stay small). A laptop keeps it small: the result card's receipt has to
+     stay above the fold at 1440 × 900. */
+  .tour .tour__go {
+    justify-self: stretch;
+    min-height: 44px;
+    font-size: var(--t-3);
+  }
+}
+@media print {
+  .tour,
+  .footer__tour {
+    display: none !important;
+  }
+}
+
+/* ---------- Run status (an assessment in progress) ---------- */
+.run-status {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  min-width: 0;
+}
+.assess__submit .run-status .btn {
+  width: auto;
+}
+.run-status__line {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--t-2);
+  font-weight: var(--w-medium);
+  color: var(--text);
+}
+/* Run 109: while it reads, a panel in the colour of where it runs (the card's band after it is the same), a bar
+   running along its foot; with motion reduced the bar is still and full width. The button says the same. */
+.run-status {
+  --rc: var(--device);
+  position: relative;
+  overflow: hidden;
+  padding: var(--s-2) var(--s-3) 11px;
+  border: 1px solid var(--device-border);
+  border-radius: var(--radius-sm);
+  background: var(--device-bg);
+}
+.run-status.is-cloud {
+  --rc: var(--cloud);
+  border-color: var(--cloud-border);
+  background: var(--cloud-bg);
+}
+.run-status::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 40%;
+  height: 3px;
+  background: linear-gradient(to right, transparent, var(--rc), transparent);
+  animation: run-bar 1.1s ease-in-out infinite;
+}
+@keyframes run-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .run-status::after {
+    width: 100%;
+    opacity: 0.6;
+  }
+}
+#assess-submit[data-run] {
+  opacity: 1;
+  color: color-mix(in srgb, var(--device) 88%, var(--text));
+  background: var(--device-bg);
+  border-color: var(--device-border);
+}
+#assess-submit[data-run='cloud'] {
+  color: color-mix(in srgb, var(--cloud) 88%, var(--text));
+  background: var(--cloud-bg);
+  border-color: var(--cloud-border);
+}
+.run-status__line .icon {
+  margin-top: 2px;
+  flex: none;
+}
+.run-status.is-device .run-status__line .icon {
+  color: var(--device);
+}
+.run-status.is-cloud .run-status__line .icon {
+  color: var(--cloud);
+}
+.run-status__secs {
+  margin-left: auto;
+  padding-left: var(--s-2);
+  color: var(--muted);
+  font-size: var(--t-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.run-status__hint {
+  margin: 0;
+  font-size: var(--t-2);
+}
+.receipt__note {
+  flex-basis: 100%;
+  font-size: var(--t-1);
+  color: var(--muted);
+}
+.receipt__detail {
+  flex-basis: 100%;
+  font-family: var(--mono);
+  font-size: var(--t-1);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.retry-at {
+  margin: 0;
+  font-size: var(--t-2);
+}
+.cloud-status {
+  margin-top: 12px;
+  padding: var(--s-2) 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--cloud-border);
+  background: var(--cloud-bg);
+  display: grid;
+  gap: 4px;
+  font-size: var(--t-2);
+}
+.cloud-status p {
+  margin: 0;
+}
+.cloud-status .icon {
+  color: var(--cloud);
+  vertical-align: -2px;
+}
+.diagnostics__sub {
+  margin: 16px 0 var(--s-1);
+  font-size: var(--t-3);
+}
+.selfcheck__rows {
+  list-style: none;
+  margin: var(--s-2) 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: var(--t-2);
+}
+.selfcheck__row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.selfcheck__row > .icon,
+.selfcheck__row > .spinner {
+  flex: none;
+  margin-top: 3px;
+}
+.selfcheck__row.is-ok > .icon {
+  color: var(--good);
+}
+.selfcheck__row.is-differs > .icon,
+.selfcheck__row.is-bad > .icon {
+  color: var(--warn);
+}
+.selfcheck__dot {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+}
+.diagnostics__report {
+  margin: 12px 0 0;
+  padding: 12px;
+  max-height: 340px;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: var(--t-1);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* ---------- phones: a first screen that fits a short screen (run 15) ----------
+   An in-app browser and a phone browser with its toolbars show about 640 px of page, so at 390×640 and
+   360×640 "Assess an example" and the whole photo box sit above the tab bar. Chosen by width, not
+   height: a height rule could flip while the address bar hides or the keyboard opens. */
+.dropzone__short,
+.pill__short {
+  display: none;
+}
+@media (max-width: 640px) {
+  .pill--net.is-ok {
+    padding-inline: 7px;
+  }
+  .pill--net.is-ok .pill__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .pill__long {
+    display: none;
+  }
+  .pill__short {
+    display: inline;
+  }
+  .demo-banner {
+    padding: 4px 0;
+  }
+  .demo-banner__btn {
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+  .topbar {
+    padding: 6px 0 8px;
+    row-gap: 8px;
+  }
+  .tour {
+    margin-bottom: var(--s-2);
+    padding: var(--s-2) 12px 12px;
+  }
+  .tour__lead {
+    margin-top: 8px;
+    font-size: var(--t-2); /* the step's own size */
+    line-height: 1.45;
+  }
+  /* Each lane is one sentence, stacked, marked by its icon like the setup line under it (run 93: no colour
+     bar, no box). Boxes would cost the lines that keep the photo box above the tab bar at 360×640 in Spanish. */
+  .tour__split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin-top: var(--s-1);
+  }
+  .tour__lead .tour__wide {
+    display: none;
+  }
+  .tour__narrow {
+    display: inline;
+  }
+  /* The queue's top report in the lead's one line: the street gives way (ellipsis), never the height.
+     The line's flex item may shrink below its text (run 47: in Spanish, *· Muestra* pushed it wider than a 390 px phone). */
+  .tour__top > .tour__what {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .tour__what .tour__first-line {
+    display: flex;
+    align-items: center;
+    gap: 0 var(--s-2);
+    white-space: nowrap;
+  }
+  .tour__first-line .tier {
+    flex: none;
+  }
+  .tour__first-line .tour__first-area {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tour__steps {
+    margin-top: 8px;
+  }
+  .tour__body {
+    margin-top: 8px;
+  }
+  /* Minimized on a phone the count says the step; without the ring it fits one line in Spanish. */
+  .tour__ring {
+    display: none;
+  }
+  /* No built-in AI (what a phone has): a plain line under the lead, not a boxed panel. */
+  .tour__device.is-cloud {
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  /* The photo box is the form's first line; its heading stays for screen readers. */
+  .assess {
+    padding: var(--s-2);
+  }
+  .assess > .card__head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .dropzone {
+    padding: var(--s-1);
+  }
+  .dropzone__add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 8px;
+    min-height: 48px;
+    padding: 8px;
+  }
+  .dropzone__add small {
+    flex-basis: 100%;
+  }
+  .dropzone__long {
+    display: none;
+  }
+  .dropzone__short {
+    display: inline;
+  }
+}
+/* A narrow phone (360 px) keeps the split and lets the line on who it's for go: its lines are what
+   keep the photo box above the tab bar with no built-in AI, in Spanish. */
+@media (max-width: 380px) {
+  .tour__top {
+    display: none;
+  }
+}
+/* Run 60: a short phone screen (about what an in-app browser gives a page, 640 px tall) keeps the photo box
+   whole above the tab bar under the demo's device switch, in English and Spanish at 320 to 390 px. Step 1's
+   bare instruction goes (its button says it, and points at Assess damage when pressed), the bars go (the
+   count above says the step), the photo box is tighter, and the device lane is its heading: the switch above
+   says where Gemini Nano runs. Under 340 px the cloud lane is its heading too. */
+@media (max-width: 640px) and (max-height: 700px) {
+  .handheld {
+    margin-bottom: 8px;
+  }
+  .tour__plain,
+  .tour__steps,
+  .tour__split .is-device .tour__narrow {
+    display: none;
+  }
+  .tour__body:has(.tour__plain) {
+    gap: 0;
+  }
+  .tour__ba {
+    font-size: var(--t-3);
+  }
+  .dropzone {
+    padding: 4px;
+  }
+  .dropzone__add {
+    padding: 4px 8px;
+  }
+}
+@media (max-width: 340px) and (max-height: 700px) {
+  .tour__split .tour__narrow {
+    display: none;
+  }
+}
+/* Run 104, then 115: on a phone in hand, step 1 leads with its before and after (the one focal point), in place of
+   the queue's top line, the no-signal sentence (it rests on Rick's trapped default) and the step's instruction (its
+   button says it), at any height. Only where the hook shows (beside .tour__hint): the switch to a laptop keeps run
+   114's card. Under 341 px it is three lines and goes. */
+@media (min-width: 341px) and (max-width: 640px) {
+  .tour:has(.tour__hint):has(.tour__ba) .tour__top,
+  .tour:has(.tour__hint):has(.tour__ba) .tour__hint,
+  .tour:has(.tour__hint):has(.tour__ba) .tour__plain {
+    display: none;
+  }
+  .tour:has(.tour__hint):has(.tour__ba) .tour__body {
+    gap: 0;
+  }
+}
+/* Run 104's, kept for the switch to a laptop: a short phone's step 1 drops the gap over its button. */
+@media (min-width: 341px) and (max-width: 640px) and (max-height: 800px) {
+  .tour:has(.tour__ba) .tour__body {
+    gap: 0;
+  }
+}
+@media (max-width: 340px) {
+  .tour__ba {
+    display: none;
+  }
+}
+
+/* ---------- assess on a team laptop (run 16): the phone's and the laptop's sheets ---------- */
+.result__waiting .btn-row {
+  margin-top: 4px;
+}
+.team-steps {
+  margin: var(--s-2) 0;
+  padding-left: 1.3em;
+  display: grid;
+  gap: var(--s-2);
+  color: var(--text-2);
+}
+.team-warn {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: var(--s-2) 0;
+  padding: var(--s-2) 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.team-warn .icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--ask);
+}
+.team-demo {
+  margin: var(--s-2) 0;
+  color: var(--text-2);
+}
+.team-progress {
+  list-style: none;
+  margin: var(--s-2) 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.team-progress li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.team-progress .icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--good);
+}
+.team-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: var(--s-2) 0;
+}
+.team-thumbs img {
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.team-result {
+  display: grid;
+  gap: var(--s-2);
+  margin: 12px 0;
+}
+.team-status:empty {
+  display: none;
+}
+.team-save {
+  margin: 8px 0;
+}
+/* A ui-button wrapper is the flex item in a sheet's footer: let it share the row like a bare .btn. */
+.sheet__actions > ui-button {
+  display: flex;
+}
+@media (max-width: 640px) {
+  /* Two buttons that can't share a narrow phone's row each take a row of their own. */
+  .sheet__actions {
+    flex-wrap: wrap;
+  }
+  .sheet__actions > ui-button {
+    flex: 1 1 0;
+  }
+  .sheet__actions > ui-button > .btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .sheet__actions .btn {
+    padding-inline: 12px;
+  }
+  /* Run 90: *Try download* beside *Done* takes the width its words need, so it stays on one line in Spanish. */
+  :is(#csv-sheet, #handoff-sheet) .sheet__actions .btn {
+    flex: 1 1 auto;
+  }
+}
+/* Forced colors (Windows' contrast themes): the browser drops backgrounds and shadows, which is how
+   a chosen option, the current view, a switch and the bars show themselves. Without this, a person
+   can't see whether photos may go to the cloud without asking, or which note language is set.
+   Selected things take the system's selection colors; bars and segments get outlines. Last in the
+   file, so it wins over the rules it adjusts. */
+@media (forced-colors: active) {
+  .segmented button.is-on,
+  .tab.is-on,
+  .sevbtn.is-on {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    outline: 2px solid CanvasText;
+    outline-offset: 1px;
+  }
+  .tab.is-on .icon {
+    color: HighlightText;
+  }
+  .segmented button:focus-visible,
+  .tab:focus-visible,
+  .sevbtn:focus-visible {
+    outline: 3px solid CanvasText;
+    outline-offset: 3px;
+  }
+  .switch,
+  .switch__thumb {
+    forced-color-adjust: none;
+  }
+  .switch {
+    background: Canvas;
+    box-shadow: none;
+    border: 1.5px solid CanvasText;
+  }
+  .switch__thumb {
+    top: 2.5px;
+    left: 2.5px;
+    background: CanvasText;
+  }
+  .switch[data-checked],
+  .switch:not(:defined)[checked] {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .switch[data-checked] .switch__thumb,
+  .switch:not(:defined)[checked] .switch__thumb {
+    background: HighlightText;
+  }
+  .tour__steps li {
+    forced-color-adjust: none;
+    border-top-color: GrayText;
+    color: GrayText;
+  }
+  .tour__steps li.is-done {
+    border-top-color: CanvasText;
+    color: CanvasText;
+  }
+  .tour__steps li.is-now {
+    border-top-color: Highlight;
+    color: CanvasText;
+  }
+  .progress {
+    border: 1px solid CanvasText;
+  }
+  /* The fill's edge only: the percentage is written on the bar, and a filled bar under it could hide it. */
+  .progress span {
+    border-right: 2px solid CanvasText;
+  }
+  .sevbar__seg,
+  .split__device,
+  .split__cloud,
+  .legend__dot {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Run 83: the result card's why line, under the tier it explains (a full row in the top's flex). */
+.result__top .why {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.result__top .why strong {
+  color: var(--text);
+}
+/* Run 83: the demo's answer says it is scripted on the card itself, a tag in its header (no extra row:
+   the whole card still fits), with what answers for real just under the card; on a phone the banner has
+   scrolled away by then. The photo question says a yes sends nothing. */
+.scripted {
+  margin: 0;
+  font-size: var(--t-2);
+  color: var(--text-2);
+}
+.scripted .demo-banner__tag {
+  display: inline-flex;
+  margin-inline-end: var(--s-1);
+}
+.result .card__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+/* Run 87: on a phone the Spanish level line was a few px too wide for one line (*CRÍTICO*, *Daño mayor*,
+   *Casa unifamiliar*), so it took two and the receipt fell under the tab bar; the chip's sides give it back.
+   (The head's sparkle is back since run 89, when *IA guionizada* left the head for the band.) */
+@container (max-width: 419px) {
+  :lang(es) .result__top .tier--lg {
+    padding-inline: var(--s-2);
+    letter-spacing: 0.03em;
+  }
+}
+.scripted-tag {
+  font-size: var(--t-2);
+}
+.modal .scripted {
+  margin-block: 0;
+}

@@ -1,0 +1,90 @@
+rules_version = '2';
+
+// Lantern security rules.
+// - Every request needs Firebase Auth (anonymous is fine) — App Check protects the AI endpoint.
+// - Incidents are capability links: you can open one if you know its random id; nobody can list them.
+// - Reports may never contain photos or personal names (the client redacts; the rules enforce).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isStr(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function validTriage(t) {
+      return t is map
+        && !('personalNames' in t)
+        && isStr(t.damageLevel, 20)
+        && isStr(t.summary, 800)
+        && t.hazards is list && t.hazards.size() <= 12
+        && t.needs is list && t.needs.size() <= 12;
+    }
+
+    // The volunteer's own call at the door while the report waits for AI (run 39): a level and needs from
+    // the app's own lists (DAMAGE_LEVELS and NEEDS in src/data/model.ts), who and when. No free text, so it
+    // can carry no name.
+    function validCall(c) {
+      return c is map
+        && c.keys().hasOnly(['level', 'needs', 'by', 'at'])
+        && c.level in ['destroyed', 'major', 'minor', 'affected', 'inaccessible', 'no_damage']
+        && c.needs is list && c.needs.size() <= 8
+        && c.needs.hasOnly(['trapped', 'medical', 'power_dependent_medical', 'mobility_assistance', 'shelter', 'water', 'food', 'pets'])
+        && c.by is string && c.by.matches('^[A-Za-z0-9_-]{1,128}$')
+        && c.at is number;
+    }
+
+    function validReport(d) {
+      return isStr(d.id, 64)
+        && isStr(d.area, 200)
+        && isStr(d.noteRedacted, 4000)
+        && d.photoCount is int && d.photoCount >= 0 && d.photoCount <= 6
+        && d.createdAt is number
+        && !('photos' in d)
+        && !('note' in d)
+        && (!('triage' in d) || validTriage(d.triage))
+        && (!('call' in d) || validCall(d.call))
+        && (!('secondOpinion' in d) || validTriage(d.secondOpinion.triage))
+        // Run 112: a note written in Spanish, and its English from the cloud (redacted like the note).
+        && (!('noteLang' in d) || d.noteLang == 'es')
+        && (!('noteEnglish' in d) || isStr(d.noteEnglish, 4000));
+    }
+
+    match /incidents/{incidentId} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && incidentId.size() >= 8
+        && request.resource.data.createdBy == request.auth.uid
+        && isStr(request.resource.data.name, 80);
+      allow update, delete: if false;
+
+      match /reports/{reportId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.incidentId == incidentId
+          && request.resource.data.id == reportId
+          && validReport(request.resource.data);
+        // Teammates may verify/correct a report, but not change who wrote it or where it belongs.
+        allow update: if signedIn()
+          && request.resource.data.authorUid == resource.data.authorUid
+          && request.resource.data.incidentId == incidentId
+          && request.resource.data.id == reportId
+          && validReport(request.resource.data);
+        allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+      }
+
+      match /sitreps/{sitrepId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.incidentId == incidentId
+          && isStr(request.resource.data.markdown, 20000);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

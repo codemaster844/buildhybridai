@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "e2e",
+    "video",
+    "scripts/**/*.ts",
+    "playwright.config.ts",
+    "playwright.demo.config.ts",
+    "playwright.video.config.ts"
+  ]
+}

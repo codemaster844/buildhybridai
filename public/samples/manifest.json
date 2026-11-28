@@ -1,0 +1,31 @@
+{
+  "samples": [
+    {
+      "file": "illustration-flood.jpg",
+      "label": "Flooded home (drawing)",
+      "label_es": "Casa inundada (dibujo)",
+      "hint": "Floodwater about 2 ft up the outside walls of a single-family home.",
+      "note": "Maria (78) on oxygen, smel gas by meter so didnt go in. daughters cell 732-555-0142. water ~2ft up walls in livng rm (60cm?) no power since 6am",
+      "note_es": "Doña Rosa (78) con oxigeno, huele a gas x el medidor asi q no entramos. cel d la hija 732-555-0142. agua ~2 pies en la sala (60cm?) sin luz desde 6am",
+      "area": "412 Elm Street"
+    },
+    {
+      "file": "illustration-tree-on-roof.jpg",
+      "label": "Tree on roof (drawing)",
+      "label_es": "Árbol sobre el techo (dibujo)",
+      "hint": "A large tree has fallen across the roof of a single-family home, with debris below.",
+      "note": "Large oak fell on the roof, kitchen wall cracked. 3 people inside, one uses a wheelchair. Downed power line in the driveway.",
+      "note_es": "Un roble grande cayó sobre el techo y la pared de la cocina está agrietada. 3 personas adentro, una usa silla de ruedas. Cable eléctrico caído en la entrada.",
+      "area": "27 Hawthorn Drive"
+    },
+    {
+      "file": "illustration-roof-shingles.jpg",
+      "label": "Missing shingles (drawing)",
+      "label_es": "Tejas faltantes (dibujo)",
+      "hint": "Shingles missing in patches, underlayment exposed; the structure otherwise looks intact.",
+      "note": "Shingles missing on the north side and two broken windows. Family of 4 is fine, staying with neighbors.",
+      "note_es": "Faltan tejas en el lado norte y hay dos ventanas rotas. La familia de 4 está bien, se queda con los vecinos.",
+      "area": "9 Linden Place"
+    }
+  ]
+}

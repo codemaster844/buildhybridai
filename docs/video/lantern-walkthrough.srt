@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:08,842
+Someone’s trapped. No signal. Gemini Nano reads the note on the laptop, through Firebase AI Logic, and Lantern marks it Critical.
+
+2
+00:00:09,442 --> 00:00:17,654
+Gemini Nano in Chrome reads the note as it’s typed: someone trapped, a gas leak, a name to redact.
+
+3
+00:00:17,908 --> 00:00:22,911
+Assess: a structured report from Gemini Nano, offline, in seconds, with zero bytes sent.
+
+4
+00:00:23,166 --> 00:00:32,523
+Back online, it reaches the team last, and the queue puts it first: critical, someone trapped.
+
+5
+00:00:32,798 --> 00:00:40,692
+For the big picture, Lantern sends the cloud de-identified lines only: the need goes, the name doesn’t.
+
+6
+00:00:40,946 --> 00:00:47,592
+Gemini in the cloud writes the situation report, and its first action is the rescue.
+
+7
+00:00:47,845 --> 00:00:54,477
+Drill: the signal drops mid-report; Gemini Nano on the device takes over.
+
+8
+00:00:54,731 --> 00:01:03,144
+The request log shows the split: the note and photo on the device, de-identified lines to the cloud.
+
+9
+00:01:03,423 --> 00:01:13,425
+Lantern routes four AI tasks through Firebase AI Logic, each for what it needs: capture on the device, the big picture in the cloud.
+
+10
+00:01:14,103 --> 00:01:24,105
+Five days after Helene, the FCC counted 48.7% of cell sites out in North Carolina’s affected counties. Lantern triages at the door anyway.

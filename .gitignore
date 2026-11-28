@@ -1,0 +1,49 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+# Local config with your Firebase project values (public client config, but keep it out of the repo)
+.env
+.env.local
+.env.*.local
+# Firebase CLI local state
+.firebase/
+.firebaserc
+firebase-debug*.log
+firestore-debug.log
+ui-debug.log
+dist-e2e/
+dist-e2e-hosting/
+demo-dist/
+docs/video/lantern-live*
+e2e/*-scratch.spec.ts
+
+# Screenshots: the tests rewrite every docs/screenshots/*.png on each run. Only the ones the README,
+# scripts/gallery.mjs or the build rules use are committed (one current copy, REPO SIZE rule, run 14);
+# the rest are built on demand: npm run screenshots / npm run test:demo. Add a line here to commit a new one.
+docs/screenshots/*
+!docs/screenshots/02-field-on-device-result.png
+!docs/screenshots/03-command-sitrep.png
+!docs/screenshots/04-hybrid-inspector.png
+!docs/screenshots/05-hybrid-offline-routes.png
+!docs/screenshots/06-field-offline-on-device.png
+!docs/screenshots/07-consent-dialog.png
+!docs/screenshots/11-mobile-consent.png
+!docs/screenshots/13-first-visit-tour.png
+!docs/screenshots/15-mobile-busy-cloud.png
+!docs/screenshots/17-mobile-command-sitrep.png
+!docs/screenshots/18-tablet-offline-spanish.png
+!docs/screenshots/19-tablet-slow-first-run.png
+!docs/screenshots/20-mobile-cloud-receipt.png
+!docs/screenshots/21-command-rescue-queue.png
+!docs/screenshots/22-story-at-the-door.png
+!docs/screenshots/23-story-team-queue.png
+!docs/screenshots/24-story-cloud-sitrep.png
+!docs/screenshots/sitrep-briefing-print.png
+!docs/screenshots/phone-demo.png
+# Run 49: gallery 07, the SITREP drill (demo build, desktop test): the cloud cut, Gemini Nano takes over.
+!docs/screenshots/demo-desktop-takeover.png

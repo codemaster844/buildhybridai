@@ -1,0 +1,71 @@
+{
+  "conditions": [],
+  "parameters": {
+    "triage_mode": {
+      "defaultValue": { "value": "prefer_on_device" },
+      "description": "Where photo triage prefers to run: prefer_on_device | only_on_device | prefer_in_cloud | only_in_cloud. Photos still never leave the device without consent.",
+      "valueType": "STRING"
+    },
+    "sitrep_mode": {
+      "defaultValue": { "value": "prefer_in_cloud" },
+      "description": "Where situation reports prefer to run. Default: cloud first, on-device when offline.",
+      "valueType": "STRING"
+    },
+    "cloud_photo_policy": {
+      "defaultValue": { "value": "ask" },
+      "description": "Whether photos may go to the cloud: ask (per report/session) | allow | never.",
+      "valueType": "STRING"
+    },
+    "live_extract_enabled": {
+      "defaultValue": { "value": "true" },
+      "description": "Live on-device extraction of needs/hazards while the volunteer types.",
+      "valueType": "BOOLEAN"
+    },
+    "runtime_fallback": {
+      "defaultValue": { "value": "true" },
+      "description": "Retry in the other location when the first one fails at runtime (policy and consent still apply).",
+      "valueType": "BOOLEAN"
+    },
+    "second_opinion_at": {
+      "defaultValue": { "value": "low" },
+      "description": "Suggest a cloud second opinion when on-device confidence is at or below: low | medium | never.",
+      "valueType": "STRING"
+    },
+    "cloud_model": {
+      "defaultValue": { "value": "gemini-3.5-flash-lite" },
+      "description": "Gemini model for cloud triage and second opinions.",
+      "valueType": "STRING"
+    },
+    "sitrep_cloud_model": {
+      "defaultValue": { "value": "gemini-3.5-flash-lite" },
+      "description": "Gemini model for cloud situation reports (try a larger Flash model if your project has it).",
+      "valueType": "STRING"
+    },
+    "max_device_sitrep_items": {
+      "defaultValue": { "value": "30" },
+      "description": "Max report detail lines when a situation report may run on-device (small context window).",
+      "valueType": "NUMBER"
+    },
+    "max_cloud_sitrep_items": {
+      "defaultValue": { "value": "200" },
+      "description": "Max report detail lines for a cloud situation report.",
+      "valueType": "NUMBER"
+    },
+    "cloud_calls_per_session": {
+      "defaultValue": { "value": "60" },
+      "description": "Client-side cap on cloud AI calls per browser session (App Check is the real gate).",
+      "valueType": "NUMBER"
+    },
+    "extract_debounce_ms": {
+      "defaultValue": { "value": "700" },
+      "description": "Pause in typing (ms) before live on-device extraction runs.",
+      "valueType": "NUMBER"
+    },
+    "device_timeout_s": {
+      "defaultValue": { "value": "90" },
+      "description": "Seconds an on-device request may run without output before Lantern gives up on it (then the policy-checked fallback, or the report is saved for a retry). 10-600.",
+      "valueType": "NUMBER"
+    }
+  },
+  "parameterGroups": {}
+}

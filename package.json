@@ -1,0 +1,57 @@
+{
+  "name": "lantern-hybrid-ai",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Lantern: offline-first disaster damage assessment with Firebase AI Logic hybrid inference (Gemini Nano on-device, Gemini in the cloud).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:hosting": "tsc --noEmit && VITE_APPCHECK_DEBUG=false vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo --outDir demo-dist --emptyOutDir",
+    "preview": "vite preview --port 4173",
+    "preview:demo": "vite preview --outDir demo-dist --port 4174",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.e2e.json",
+    "test": "vitest run --project unit --project integration --project ui",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test e2e/lantern.spec.ts",
+    "test:perf": "playwright test e2e/perf.spec.ts",
+    "screenshots": "firebase emulators:exec --only firestore --project demo-lantern \"VITE_USE_EMULATORS=true playwright test e2e/screenshots.spec.ts\"",
+    "test:demo": "playwright test -c playwright.demo.config.ts",
+    "gallery": "node scripts/gallery.mjs",
+    "video": "playwright test -c playwright.video.config.ts",
+    "video:harness": "LANTERN_TARGET=harness playwright test -c playwright.video.config.ts",
+    "video:live": "LANTERN_TARGET=live playwright test -c playwright.video.config.ts",
+    "deploy": "npm run build:hosting && firebase deploy --only hosting,firestore && { npm run -s deploy:config || { echo; echo 'Lantern is deployed: Hosting and Firestore are done (above). Only the Remote Config template was not published, and Lantern runs on the same values, built in. Paste the lines above into the chat. To try that part again: npm run deploy:config'; }; }",
+    "deploy:config": "firebase deploy --only remoteconfig",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-lantern \"vitest run --project rules\"",
+    "test:all": "npm test && npm run test:rules"
+  },
+  "dependencies": {
+    "@preact/signals": "2.11.4",
+    "@ui-sdk/core": "0.1.0-beta.3",
+    "@ui-sdk/web": "0.1.0-beta.3",
+    "firebase": "13.3.0",
+    "idb-keyval": "6.3.0",
+    "preact": "10.29.8"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@firebase/rules-unit-testing": "6.0.0",
+    "@playwright/test": "1.65.1",
+    "@preact/preset-vite": "2.10.6",
+    "@testing-library/preact": "3.2.6",
+    "fake-indexeddb": "6.2.8",
+    "firebase-tools": "15.36.0",
+    "jsdom": "31.0.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.0",
+    "workbox-window": "7.4.1"
+  }
+}
