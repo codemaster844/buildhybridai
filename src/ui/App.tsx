@@ -22,7 +22,7 @@ export type { Tab } from './frame';
 
 export interface AppProps {
   appCheck: string;
-  /** App Check runs on reCAPTCHA v3: Google's badge is hidden, so the footer carries its notice. */
+  /** App Check runs on reCAPTCHA (Fraud Defense): Google's badge is hidden, so the footer carries its notice. */
   recaptcha?: boolean;
   projectId: string;
   onNewIncident: (name: string) => void;

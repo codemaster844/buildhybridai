@@ -1,5 +1,5 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { CustomProvider, initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from 'firebase/app-check';
+import { CustomProvider, initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
 import { getAI, GoogleAIBackend, type AI } from 'firebase/ai';
 import {
   browserLocalPersistence,
@@ -62,7 +62,7 @@ export function initFirebase(config: FirebaseWebConfig, configSource: ConfigSour
     // use an inert CustomProvider rather than loading reCAPTCHA with no real site key.
     const provider =
       appCheckMode.kind === 'recaptcha'
-        ? new ReCaptchaV3Provider(appCheckMode.siteKey)
+        ? new ReCaptchaEnterpriseProvider(appCheckMode.siteKey)
         : new CustomProvider({ getToken: () => Promise.reject(new Error('App Check debug mode: attestation provider unused')) });
     appCheck = initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
   }

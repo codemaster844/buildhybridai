@@ -226,8 +226,8 @@ const TEXT: Record<FailureCause, Record<Lang, string>> = {
 /** What the person who deployed Lantern can do about it (shown in Hybrid AI → Cloud status). */
 const FIX: Partial<Record<FailureCause, Record<Lang, string>>> = {
   cloud_app_check: {
-    en: 'Owner: register this browser\'s App Check debug token (Firebase console → App Check → Manage debug tokens), or check the reCAPTCHA v3 site key and its domains.',
-    es: 'Responsable: registre el token de depuración de App Check de este navegador (consola de Firebase → App Check → Manage debug tokens) o revise la clave de reCAPTCHA v3 y sus dominios.',
+    en: 'Owner: register this browser\'s App Check debug token (Firebase console → App Check → Manage debug tokens), or check the Fraud Defense (reCAPTCHA Enterprise) site key and its domains.',
+    es: 'Responsable: registre el token de depuración de App Check de este navegador (consola de Firebase → App Check → Manage debug tokens) o revise la clave de Fraud Defense (reCAPTCHA Enterprise) y sus dominios.',
   },
   cloud_not_enabled: {
     en: 'Owner: Firebase console → AI Logic → Get started → Gemini Developer API. It can take a few minutes to apply.',

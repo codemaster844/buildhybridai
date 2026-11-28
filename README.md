@@ -130,7 +130,7 @@ flowchart LR
     C --> FSC
   end
   subgraph Firebase["Firebase"]
-    AC["App Check<br/>reCAPTCHA v3 / debug"]
+    AC["App Check<br/>reCAPTCHA Enterprise / debug"]
     AIL["Firebase AI Logic<br/>Gemini Developer API"]
     RC["Remote Config<br/>routing policy, real-time"]
     FS[("Cloud Firestore<br/>redacted reports, SITREPs")]
@@ -253,7 +253,7 @@ The router takes its policy from **Firebase Remote Config**, with real-time upda
 
 ### Other Firebase products
 
-- **App Check** is initialized before anything else. It uses reCAPTCHA v3 in production and a debug token on localhost. Firebase AI Logic requests carry the App Check token.
+- **App Check** is initialized before anything else. It uses reCAPTCHA Enterprise (Google Cloud Fraud Defense) in production and a debug token on localhost. Firebase AI Logic requests carry the App Check token.
 - **Cloud Firestore** runs with a persistent multi-tab local cache: offline writes, live sync, and a per-report "waiting to sync" status from `hasPendingWrites`. **Security rules** reject photo fields, raw notes and names, and are tested against the emulator.
 - **Firebase Authentication** uses anonymous sign-in. It lets the rules tie each report to its author and lets teammates verify reports. Sessions persist offline.
 - **Firebase Hosting** serves an installable **PWA** that works offline from the first visit, once its files are saved (Workbox precache), and says so then: *Lantern is saved on this device. It now opens and saves reports with no signal.* A new version waits until every Lantern window is closed, so a deploy never reloads a half-filled report. The app reads its web config from `/__/firebase/init.json` on Hosting, so no config needs to be committed, and keeps a copy for a start with no signal (on a first visit the page reads that file before the service worker serves it, so the worker hasn't cached it yet).
@@ -283,7 +283,7 @@ The router takes its policy from **Firebase Remote Config**, with real-time upda
    - **Firestore → Create database** (production mode).
    - **Authentication → Sign-in method → Anonymous → Enable**.
    - **Project settings → Your apps → Web app** to register an app.
-   - **App Check → Apps →** register the web app with **reCAPTCHA v3** (create a site key at [g.co/recaptcha/v3](https://g.co/recaptcha/v3)), then **APIs → Firebase AI Logic → Enforce**.
+   - **App Check → Apps →** register the web app with **Fraud Defense (formerly reCAPTCHA Enterprise)**. Its site key must come from the same Google Cloud project: enable the reCAPTCHA Enterprise API there and create a score-based web key for `<project-id>.web.app`, `<project-id>.firebaseapp.com` and `localhost` (Google Cloud console → Security → Fraud Defense). Then **APIs → Firebase AI Logic → Enforce**. reCAPTCHA Classic (v3 with a secret key) is deprecated in App Check.
 3. **Configure.** Run `cp .env.example .env.local` and paste the web app's config values and the reCAPTCHA site key. For local development, set `VITE_APPCHECK_DEBUG=true`, open the app once, copy the debug token printed in the console, and add it under **App Check → Apps → ⋮ → Manage debug tokens**.
 4. **On-device AI in Chrome:** use Chrome 148 or later. The Prompt API, with image input and structured output, is on by default there, so there is nothing to enable. (Chromium lists `AIPromptAPI` and `AIPromptAPIMultimodalInput` as *stable* and has removed their flags.) On an older Chrome only: open `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, set it to **Enabled**, and relaunch.
 5. **Run.** Run `npm run dev` and open <http://localhost:5173>. Click **Download Gemini Nano** in the quick tour (or **Hybrid AI → Enable on-device AI**); the model downloads once. Then follow the tour, or assess something in **Field**. The *drawing* sample photos work out of the box. `chrome://on-device-internals` shows the model's status.

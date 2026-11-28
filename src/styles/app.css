@@ -587,7 +587,7 @@ code {
   color: inherit;
   text-decoration: underline;
 }
-/* App Check's reCAPTCHA v3 badge would sit on the phone tab bar and over content. Google allows
+/* App Check's reCAPTCHA (Fraud Defense) badge would sit on the phone tab bar and over content. Google allows
    hiding it when the page shows its notice, which the footer does (see App.tsx). */
 .grecaptcha-badge {
   visibility: hidden !important;

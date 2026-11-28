@@ -40,7 +40,7 @@ function newIncidentId(): string {
 function appCheckLabel(s: FirebaseServices): string {
   switch (s.appCheckMode.kind) {
     case 'recaptcha':
-      return 'reCAPTCHA v3';
+      return 'Fraud Defense (reCAPTCHA Enterprise)';
     case 'debug':
       return 'Debug token (local)';
     default:
