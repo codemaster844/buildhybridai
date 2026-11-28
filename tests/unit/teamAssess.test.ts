@@ -9,6 +9,8 @@ import { MemoryEvidenceStore, type StoredPhoto } from '../../src/data/photos';
 import { MemoryRepo } from '../../src/data/repoCore';
 import { setUiLang } from '../../src/i18n';
 import {
+  buildTeamBatch,
+  buildTeamBatchResult,
   buildTeamRequest,
   buildTeamResult,
   looksLikeTeamFile,
@@ -17,8 +19,10 @@ import {
   sampleTeamRequest,
   TEAM_REQUEST_FORMAT,
   TEAM_RESULT_FORMAT,
+  TEAM_BATCH_MAX,
   teamFileName,
   type TeamRequest,
+  type TeamResult,
 } from '../../src/data/teamAssess';
 
 /**
@@ -365,5 +369,72 @@ describe('assess on a team laptop', () => {
       const stored = phone.repo.reports.get(id)!.noteRedacted;
       for (const bit of leaks) expect(stored, token).not.toContain(bit);
     }
+  });
+});
+
+describe('a whole shift at once (batch files)', () => {
+  beforeEach(() => setUiLang('en'));
+
+  it('the phone puts every waiting report in one file; the laptop assesses each on its own device; one results file applies them all', async () => {
+    const phone = await device('phone', 'volunteer-1');
+    const ids: string[] = [];
+    for (const note of ['Water 2 ft. Maria (78) uses oxygen.', 'Tree on the roof, no one home.', 'Shingles gone, family of four inside.'])
+      ids.push((await phone.c.actions.assess({ photos: [photo], note, area: 'Elm Street' }))!);
+    expect(phone.c.derived.teamWaiting.value).toBe(3);
+    const file = (await phone.c.actions.teamBatchFile())!;
+    expect(file).toMatchObject({ count: 3, left: 0 });
+    expect(file.name).toMatch(/^lantern-assess-batch-3-\d{4}-\d{4}\.json$/);
+    expect(looksLikeTeamFile(file.text)).toBe(true);
+    expect(phone.engine.calls.filter((r) => r.mode === 'only_in_cloud')).toEqual([]);
+
+    const laptop = await device('laptop', 'team-lead');
+    const opened = await laptop.c.actions.openTeamFile(file.text);
+    if (!opened.ok || opened.kind !== 'batch') throw new Error('no batch');
+    expect(opened.skipped).toBe(0);
+    expect(opened.batch.requests.map((r) => r.reportId)).toEqual(ids); // oldest first
+    const results: TeamResult[] = [];
+    for (const req of opened.batch.requests) {
+      const d = await laptop.c.actions.assessTeamRequest(req, req.photos);
+      if (d.ok) results.push(JSON.parse(d.text) as TeamResult);
+    }
+    expect(laptop.engine.calls.map((r) => r.mode)).toEqual(['only_on_device', 'only_on_device', 'only_on_device']);
+    expect(laptop.repo.reports.size).toBe(0); // nothing stored on the laptop
+    const back = JSON.stringify(buildTeamBatchResult('riverside01', results));
+    expect(back).not.toContain(JPEG.slice(0, 40)); // the results carry no photo
+
+    expect(await phone.c.actions.openTeamFile(back)).toEqual({ ok: true, kind: 'batch_result', applied: 3, already: 0, other: 0, levels: ['major', 'major', 'major'] });
+    expect(phone.c.derived.teamWaiting.value).toBe(0);
+    expect(phone.repo.reports.get(ids[0]!)!.noteRedacted).toBe('Water 2 ft. [person] (78) uses oxygen.');
+    expect(phone.repo.reports.get(ids[0]!)!.ai).toMatchObject({ status: 'done', source: 'on_device', via: 'team_laptop' });
+    expect(await phone.c.actions.openTeamFile(back)).toMatchObject({ ok: true, kind: 'batch_result', applied: 0, already: 3 });
+  });
+
+  it('holds at most TEAM_BATCH_MAX reports; the rest wait for the next file', async () => {
+    const phone = await device('phone', 'volunteer-1');
+    for (let i = 0; i < TEAM_BATCH_MAX + 2; i++) await phone.c.actions.assess({ photos: [], note: `House ${i}: roof damage.`, area: 'Oak Avenue' });
+    expect(await phone.c.actions.teamBatchFile()).toMatchObject({ count: TEAM_BATCH_MAX, left: 2 });
+  });
+
+  it('a phone with nothing waiting makes no file', async () => {
+    const phone = await device('phone', 'volunteer-1');
+    expect(await phone.c.actions.teamBatchFile()).toBeNull();
+  });
+
+  it('leaves out an invalid item, a duplicate and one from another incident, and refuses a batch with none valid', () => {
+    const ok = buildTeamRequest(incident, { id: 'rep1abc', createdAt: T0 }, { note: 'Roof gone.', area: 'Elm Street', photos: [{ base64: JPEG, width: 10, height: 10 }] }, new Date(T0));
+    const other = { ...ok, reportId: 'rep2abc', incident: { id: 'otherinc1', name: 'Other' } };
+    const bad = { ...ok, reportId: 'rep3abc', photos: [{ base64: PNG, width: 1, height: 1 }] };
+    const batch = { ...buildTeamBatch(incident, [ok], new Date(T0)), requests: [ok, ok, other, bad, 'nope'] };
+    expect(parseTeamFile(JSON.stringify(batch))).toMatchObject({ ok: true, kind: 'batch', skipped: 4, file: { incident, requests: [{ reportId: 'rep1abc' }] } });
+    expect(parseTeamFile(JSON.stringify({ ...batch, requests: [bad] }))).toEqual({ ok: false, error: 'bad_file' });
+    expect(parseTeamFile(JSON.stringify({ ...batch, requests: Array(TEAM_BATCH_MAX + 1).fill(ok) }))).toEqual({ ok: false, error: 'bad_file' });
+    expect(parseTeamFile(JSON.stringify({ ...batch, version: 2 }))).toEqual({ ok: false, error: 'newer_version' });
+  });
+
+  it('a results file keeps only valid results for its own incident', () => {
+    const r = buildTeamResult({ incident, reportId: 'rep1abc' }, tri(), 1200, new Date(T0));
+    const wrong = { ...r, reportId: 'rep2abc', incidentId: 'otherinc1' };
+    const parsed = parseTeamFile(JSON.stringify({ ...buildTeamBatchResult(incident.id, [r], new Date(T0)), results: [r, wrong, { junk: 1 }] }));
+    expect(parsed).toMatchObject({ ok: true, kind: 'batch_result', skipped: 2, file: { incidentId: incident.id, results: [{ reportId: 'rep1abc', names: ['Maria'] }] } });
   });
 });

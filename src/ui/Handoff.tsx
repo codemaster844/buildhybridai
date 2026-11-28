@@ -12,8 +12,12 @@ import { Icon } from './icons';
 import { Card, Segmented } from './parts';
 import { Sheet } from './Sheet';
 import { notLoaded } from './notLoaded';
-import { loadTeamLaptop } from './teamLoad';
-import type { TeamRequest } from '../data/teamAssess';
+import { kitChunk } from './mapLoad';
+import { loadTeamLaptop, teamLaptopLoaded } from './teamLoad';
+import type { TeamBatch, TeamRequest } from '../data/teamAssess';
+
+/** TEAM_BATCH_MAX_BYTES (src/data/teamAssess.ts, a chunk of its own this one never imports statically). */
+const TEAM_BATCH_MAX_BYTES = 100 * 1024 * 1024;
 
 /**
  * Hand off: what a team leader does once the assessments are in.
@@ -57,6 +61,23 @@ export function HandoffCard({ reports, demo = false, onOpenIncident }: { reports
   const real = reports.filter((r) => !r.sample).length;
 
   const [team, setTeam] = useState<{ Sheet: (typeof import('./TeamLaptop'))['TeamAssessSheet']; request: TeamRequest; sample: boolean } | null>(null);
+  const [batch, setBatch] = useState<{ Sheet: (typeof import('./TeamLaptop'))['TeamBatchAssessSheet']; batch: TeamBatch; skipped: number } | null>(null);
+  // A watched folder (desktop Chrome and Edge): its status shows once the team-laptop code has loaded.
+  const [, rerender] = useState(0);
+  const tl = teamLaptopLoaded();
+  const watching = tl?.inbox.value;
+  const canWatch = typeof window !== 'undefined' && 'showDirectoryPicker' in window && !isEmbedded();
+  const watch = async () => {
+    try {
+      const m = await loadTeamLaptop();
+      const r = await m.watchFolder(actions);
+      // Its status lives in the team-laptop code, loaded just now: render again to read (and follow) it.
+      rerender((n) => n + 1);
+      if (r === 'failed') actions.toast('warn', L("This browser didn't let Lantern use that folder.", 'Este navegador no dejó que Lantern use esa carpeta.'), 6500);
+    } catch (e) {
+      actions.toast('warn', notLoaded(e, L("Couldn't start: part of Lantern didn't load. Try again once online.", 'No se pudo empezar: una parte de Lantern no se cargó. Vuelva a intentarlo con conexión.')), 8000);
+    }
+  };
   /** A team-laptop file: a teammate's report to assess on this device, or the result for one of mine. */
   const openTeam = async (text: string, sample = false) => {
     let m: Awaited<ReturnType<typeof loadTeamLaptop>>;
@@ -70,8 +91,20 @@ export function HandoffCard({ reports, demo = false, onOpenIncident }: { reports
     }
     const res = await actions.openTeamFile(text);
     if (res.ok && res.kind === 'request') return setTeam({ Sheet: m.TeamAssessSheet, request: res.request, sample });
+    if (res.ok && res.kind === 'batch') return setBatch({ Sheet: m.TeamBatchAssessSheet, batch: res.batch, skipped: res.skipped });
     const msg = m.teamOpenMessage(res);
-    actions.toast(msg.kind, msg.text, 6500);
+    // A laptop's results may bring its saved street maps along (src/map/pack.ts).
+    const maps = await m.mapsFromResult(res);
+    actions.toast(msg.kind, maps ? `${msg.text} ${maps}` : msg.text, maps ? 10000 : 6500);
+  };
+  /** A teammate's saved street maps (src/map/pack.ts): kept here, no signal needed. */
+  const openMaps = async (text: string) => {
+    try {
+      const r = await (await kitChunk.load()).openMapText(text);
+      actions.toast(r.ok ? 'success' : 'warn', r.text, 8000);
+    } catch (e) {
+      actions.toast('warn', notLoaded(e, L("Couldn't open that file: part of Lantern didn't load. Try again once online.", 'No se pudo abrir ese archivo: una parte de Lantern no se cargó. Vuelva a intentarlo con conexión.')), 8000);
+    }
   };
   /** A sample request, opened exactly as a file would be: the laptop's side, one click away. */
   const trySampleRequest = async () => {
@@ -88,7 +121,8 @@ export function HandoffCard({ reports, demo = false, onOpenIncident }: { reports
   const nanoHere = state.device.value !== 'unsupported' && state.device.value !== 'unavailable';
 
   const importText = async (text: string) => {
-    if (/"lantern-assess-(request|result)"/.test(text.slice(0, 200))) return openTeam(text);
+    if (/"lantern-assess-(request|result|batch|batch-result)"/.test(text.slice(0, 200))) return openTeam(text);
+    if (/"lantern-map-pack"/.test(text.slice(0, 200))) return openMaps(text);
     const res = await actions.importHandoff(text);
     if (!res.ok) {
       actions.toast(
@@ -119,11 +153,14 @@ export function HandoffCard({ reports, demo = false, onOpenIncident }: { reports
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
-    if (f.size > HANDOFF_MAX_BYTES) {
+    // A team laptop's batch (a shift's photos and saved maps) or a map file may be up to 100 MB
+    // (src/data/teamAssess.ts, src/map/pack.ts); a hand-off file, 10.
+    const text = f.size > TEAM_BATCH_MAX_BYTES ? null : await f.text();
+    if (!text || (f.size > HANDOFF_MAX_BYTES && !/"lantern-(assess-batch|assess-batch-result|map-pack)"/.test(text.slice(0, 200)))) {
       actions.toast('warn', L('That file is too large to be a hand-off file.', 'Ese archivo es demasiado grande para ser de entrega.'));
       return;
     }
-    await importText(await f.text());
+    await importText(text);
   };
 
   const handoffName = handoffFileName(name, new Date());
@@ -218,8 +255,8 @@ export function HandoffCard({ reports, demo = false, onOpenIncident }: { reports
             </div>
             <p class="muted handoff__fine">
               {L(
-                "It also opens a team-laptop file: a teammate's photos to assess on this device's Gemini Nano, or the result for your own report.",
-                'También abre un archivo de laptop del equipo: fotos de alguien del equipo para evaluar con el Gemini Nano de este dispositivo, o el resultado de su propio informe.',
+                "It also opens a team-laptop file: a teammate's photos to assess on this device's Gemini Nano (one report or a whole shift), or the results for your own reports.",
+                'También abre un archivo de laptop del equipo: fotos de alguien del equipo para evaluar con el Gemini Nano de este dispositivo (un informe o un turno entero), o los resultados de sus propios informes.',
               )}
               {nanoHere && (
                 <>
@@ -231,6 +268,28 @@ export function HandoffCard({ reports, demo = false, onOpenIncident }: { reports
                 </>
               )}
             </p>
+            {nanoHere && canWatch && (
+              <div class="handoff__inbox">
+                {watching && tl ? (
+                  <>
+                    <tl.InboxStatus />
+                    <button type="button" class="link-btn" onClick={() => tl.stopWatching()}>
+                      {L('Stop watching', 'Dejar de vigilar')}
+                    </button>
+                  </>
+                ) : (
+                  <p class="muted handoff__fine">
+                    <button type="button" class="link-btn" onClick={() => void watch()}>
+                      {L('Watch a folder', 'Vigilar una carpeta')}
+                    </button>
+                    {L(
+                      ': team-laptop files that phones send here (AirDrop and Quick Share save to Downloads) are assessed on this device by themselves, offline, and each results file is written beside its request.',
+                      ': los archivos de laptop del equipo que los teléfonos envían aquí (AirDrop y Quick Share guardan en Descargas) se evalúan solos en este dispositivo, sin conexión, y cada archivo de resultados se escribe junto a su solicitud.',
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
             {state.handoffCount.value > 0 ? (
               <p class="handoff__status" role="status">
                 <Icon name="users" size={15} />{' '}
@@ -255,6 +314,7 @@ export function HandoffCard({ reports, demo = false, onOpenIncident }: { reports
       </div>
 
       {team && <team.Sheet request={team.request} sample={team.sample} demo={demo} onClose={() => setTeam(null)} />}
+      {batch && <batch.Sheet batch={batch.batch} skipped={batch.skipped} onClose={() => setBatch(null)} />}
       {shown && (
         <Sheet
           id="handoff-sheet"

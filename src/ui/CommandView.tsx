@@ -18,6 +18,7 @@ import { Card, Empty, Markdown, onDeviceWords, PlanHint, ReceiptView, RouteBadge
 import type { SitrepDraft } from '../app/controller';
 import type { InferenceSource } from '../ai/types';
 import type { Sitrep } from '../data/model';
+import { mapChunk, useChunk } from './mapLoad';
 
 /** laptop: the demo on a phone, whose on-device writer is its simulated laptop (run 91). */
 export function CommandView({ demo = false, laptop = false, onOpenIncident }: { demo?: boolean; laptop?: boolean; onOpenIncident?: (id: string, name: string) => void } = {}) {
@@ -107,8 +108,8 @@ export function CommandView({ demo = false, laptop = false, onOpenIncident }: { 
           <PriorityList reports={reports} />
         </Card>
         <SitrepPanel laptop={laptop} />
-        <Card title={L('Relative map', 'Mapa relativo')} icon="pin" id="map" class="map-card">
-          <ReportMap reports={reports} />
+        <Card title={L('Map', 'Mapa')} icon="pin" id="map" class="map-card">
+          <ReportMap reports={reports} demo={demo} />
         </Card>
         {/* Run 109: the levels sit under the map, so the queue starts the wide screen, beside the SITREP. */}
         <Card title={L('Damage by level', 'Daños por nivel')} icon="layers" id="levels" class="levels-card">
@@ -846,9 +847,15 @@ function SitrepPanel({ laptop }: { laptop: boolean }) {
   );
 }
 
-/** Offline-friendly "map": relative positions of geotagged reports, no tiles or network needed. */
-function ReportMap({ reports }: { reports: ReportView[] }) {
+/**
+ * The geotagged ranked reports: on a street map (OpenFreeMap, saved on the device or fetched, src/map), or,
+ * while it loads and without WebGL, as a relative plot that needs no tiles at all.
+ */
+function ReportMap({ reports, demo }: { reports: ReportView[]; demo: boolean }) {
   const pts = reports.filter((r) => r.location && isRanked(r));
+  // The demo promises a static site that talks to no server: its street map waits for a tap (or a saved area).
+  const [street, setStreet] = useState(() => !demo || savedMap());
+  const lib = useChunk(mapChunk, street && pts.length > 0);
   if (pts.length === 0)
     return (
       <Empty icon="pin">
@@ -882,6 +889,20 @@ function ReportMap({ reports }: { reports: ReportView[] }) {
   const marks = byUrgency(pts)
     .reverse()
     .map((r) => ({ r, tier: urgencyTier(urgencyScore(r)), cx: x(r.location!.lng), cy: y(r.location!.lat), rank: `R${String(ranks.indexOf(r.id) + 1).padStart(2, '0')}` }));
+  const title = (r: ReportView, rank: string) => `${rank} · ${label(rankedTriage(r)!.damageLevel)} — ${r.area || L('unspecified', 'sin indicar')}`;
+  if (lib && street)
+    return (
+      <figure class="map map--street">
+        <lib.ReportsMap
+          marks={marks.map(({ r, tier, rank }) => ({ id: r.id, lat: r.location!.lat, lng: r.location!.lng, rank, tier, level: rankedTriage(r)!.damageLevel, title: title(r, rank) }))}
+          label={L(`Street map of ${pts.length} geotagged reports`, `Mapa de calles con ${pts.length} informes con GPS`)}
+          onFail={() => setStreet(false)}
+        />
+        <figcaption class="muted">
+          {L(`${pts.length} geotagged, numbered as in the queue · critical sites pulse`, `${pts.length} con GPS, numerados como en la cola · los sitios críticos laten`)}
+        </figcaption>
+      </figure>
+    );
   return (
     <figure class="map">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={L(`${pts.length} geotagged reports`, `${pts.length} informes con GPS`)}>
@@ -896,9 +917,7 @@ function ReportMap({ reports }: { reports: ReportView[] }) {
           <g key={r.id}>
             {tier === 'critical' && <circle cx={cx} cy={cy} r="11" class="map__pulse" />}
             <circle cx={cx} cy={cy} r={tier === 'critical' ? 7 : 5.5} class={`map__pt sev-fill--${rankedTriage(r)!.damageLevel}`}>
-              <title>
-                {rank} · {label(rankedTriage(r)!.damageLevel)} — {r.area || L('unspecified', 'sin indicar')}
-              </title>
+              <title>{title(r, rank)}</title>
             </circle>
           </g>
         ))}
@@ -914,8 +933,23 @@ function ReportMap({ reports }: { reports: ReportView[] }) {
           `${pts.length} con GPS, numerados como en la cola · unos ${metersAcross > 1500 ? `${(metersAcross / 1000).toFixed(1)} km` : `${metersAcross} m`} de ancho · los sitios críticos laten`,
         )}
       </figcaption>
+      {demo && !street && (
+        <button type="button" class="btn btn--ghost btn--sm map__street" onClick={() => setStreet(true)}>
+          <Icon name="globe" size={15} />
+          {L('Show the street map (OpenFreeMap)', 'Ver el mapa de calles (OpenFreeMap)')}
+        </button>
+      )}
     </figure>
   );
+}
+
+/** Whether a street map area is saved on this device (src/map/store.ts keeps the list). */
+function savedMap(): boolean {
+  try {
+    return (localStorage.getItem('lantern.mapAreas.v1') ?? '[]').length > 2;
+  } catch {
+    return false;
+  }
 }
 
 /** The SITREP to print: the finished draft on screen, else the latest saved one. */

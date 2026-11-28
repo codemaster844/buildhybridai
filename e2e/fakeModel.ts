@@ -67,7 +67,16 @@ export function installFakePromptApi({ device, latency, respondSrc, refuseFirstC
   // `creates`: how many times create() was called (refused ones included).
   const state: { availability: string; latency?: number; replies?: FakeReply[]; refuseNextCreate?: string; creates: number } = { availability: device, refuseNextCreate: refuseFirstCreate, creates: 0 };
   (window as unknown as Record<string, unknown>).__lanternE2E = state;
-  if (device === 'unsupported') return;
+  if (device === 'unsupported') {
+    // A browser with no built-in AI: newer Chromium builds (1255 on macOS) ship the real Prompt API, so take it away.
+    try {
+      delete (window as unknown as Record<string, unknown>).LanguageModel;
+    } catch {
+      /* not configurable: shadowed below */
+    }
+    if ('LanguageModel' in window) Object.defineProperty(window, 'LanguageModel', { value: undefined, configurable: true, writable: true });
+    return;
+  }
   const textOf = (msgs: unknown): string => {
     const out: string[] = [];
     for (const m of (msgs as { content: { type: string; value: unknown }[] }[]) ?? [])

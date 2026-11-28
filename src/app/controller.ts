@@ -16,7 +16,7 @@ import type { Repo, ReportView } from '../data/repoCore';
 import { buildSitrepPayload, foldCall, isRanked, type SitrepPayload } from '../data/stats';
 import { PRACTICE_COUNT, practiceReports, sampleHandoffReports } from '../data/sampleTeam';
 import { buildHandoff, mergeHandoff, parseHandoff, type HandoffFile, type HandoffParse, type HandoffStore } from '../data/handoff';
-import type { TeamFileError, TeamRequest } from '../data/teamAssess';
+import type { TeamFileError, TeamRequest, TeamBatch, TeamMaps, TeamResult } from '../data/teamAssess';
 import { teamAssessChunk } from './lazyChunk';
 import type { SelfCheckRun } from '../ai/selfcheck';
 import { DEVICE_MAX_IMAGES } from '../ai/router';
@@ -121,7 +121,11 @@ export interface ControllerDeps {
 export type TeamFileOpen =
   | { ok: false; error: TeamFileError | 'no_report' | 'not_waiting' | 'no_incident' }
   | { ok: true; kind: 'request'; request: TeamRequest }
-  | { ok: true; kind: 'result'; reportId: string; level: DamageLevel; already: boolean };
+  | { ok: true; kind: 'result'; reportId: string; level: DamageLevel; already: boolean }
+  /** A day's reports from a teammate's phone, for this laptop's Gemini Nano. */
+  | { ok: true; kind: 'batch'; batch: TeamBatch; skipped: number }
+  /** A laptop's results for my waiting reports: `applied` now, `already` there, `other` not mine or not waiting. */
+  | { ok: true; kind: 'batch_result'; applied: number; already: number; other: number; levels: DamageLevel[]; maps?: unknown };
 
 /** Assessing a teammate's report on this laptop: the result file to send back, or why not. */
 export type TeamAssess =
@@ -316,6 +320,8 @@ export function createController(deps: ControllerDeps) {
     /** This device's reports still to upload (handed-off ones sync from their authors' devices). */
     pendingSync: computed(() => state.reports.value.filter((r) => !r.handoff && !r.sample && (r.sync === 'pending' || r.sync === 'local')).length),
     awaitingAi: computed(() => state.reports.value.filter((r) => r.ai.status === 'awaiting' || r.ai.status === 'failed').length),
+    /** My waiting reports in the open incident: what Field offers to send to a team laptop in one file. */
+    teamWaiting: computed(() => teamWaiting().length),
     myReports: computed(() => state.reports.value.filter((r) => isMine(r))),
     /** Reports from other volunteers (not practice ones): 0 on a new incident only one person uses. */
     teamReports: computed(() => state.reports.value.filter((r) => !r.sample && !isMine(r)).length),
@@ -735,6 +741,52 @@ export function createController(deps: ControllerDeps) {
   }
 
   // ---------- actions ----------
+  /** My reports in the open incident with no assessment yet, oldest first: what a team laptop can take. */
+  function teamWaiting(): ReportView[] {
+    const inc = state.incident.value;
+    return state.reports.value
+      .filter((r) => inc && r.incidentId === inc.id && isMine(r) && !r.handoff && !r.sample && (r.ai.status === 'awaiting' || r.ai.status === 'failed'))
+      .sort((a, b) => a.createdAt - b.createdAt);
+  }
+
+  /**
+   * A team laptop's result for one of my reports in the open incident that is still waiting: its note is
+   * redacted here with the names the laptop found, then it syncs as usual.
+   */
+  async function applyTeamResult(res: TeamResult): Promise<'applied' | 'already' | 'no_report' | 'not_waiting'> {
+    const { teamNote } = await teamAssessChunk.load();
+    const r = state.reports.value.find((x) => x.id === res.reportId);
+    if (!r || !isMine(r)) return 'no_report';
+    if (r.ai.status === 'done' && r.ai.via === 'team_laptop' && r.triage?.damageLevel === res.triage.damageLevel) return 'already';
+    if (r.ai.status !== 'awaiting' && r.ai.status !== 'failed') return 'not_waiting';
+    const ev = await deps.evidence.load(r.id);
+    assessedHere.add(r.id);
+    await patchReport(r, {
+      triage: redactedWith({ ...res.triage, personalNames: res.names }).triage,
+      // Held back until names could be found on a device; without the note here, nothing is shared.
+      // Only the part the laptop read (teamNote) is redacted and shared.
+      noteRedacted: ev ? redact(teamNote(ev.note), res.names).text : '',
+      ai: {
+        status: 'done',
+        source: 'on_device',
+        ms: res.ms,
+        // Run 91: the demo's laptop runs scripted AI, and its Why line says so.
+        reason:
+          import.meta.env.VITE_DEMO === 'true'
+            ? L(
+                'Scripted AI on a team laptop, in place of Gemini Nano. The photos went there by file, never to the cloud.',
+                'IA guionizada en una laptop del equipo, en lugar de Gemini Nano. Las fotos llegaron por archivo, nunca a la nube.',
+              )
+            : L(
+                'Gemini Nano on a team laptop. The photos went there by file, never to the cloud.',
+                'Gemini Nano en una laptop del equipo. Las fotos llegaron por archivo, nunca a la nube.',
+              ),
+        via: 'team_laptop',
+      },
+    });
+    return 'applied';
+  }
+
   const actions = {
     toast,
 
@@ -1386,44 +1438,54 @@ export function createController(deps: ControllerDeps) {
      * the open incident: its note is redacted here with the names the laptop found, then it syncs.
      */
     async openTeamFile(text: string): Promise<TeamFileOpen> {
-      const { parseTeamFile, teamNote } = await teamAssessChunk.load();
+      const { parseTeamFile } = await teamAssessChunk.load();
       const parsed = parseTeamFile(text);
       if (!parsed.ok) return parsed;
       if (parsed.kind === 'request') return { ok: true, kind: 'request', request: parsed.file };
-      const res = parsed.file;
+      if (parsed.kind === 'batch') return { ok: true, kind: 'batch', batch: parsed.file, skipped: parsed.skipped };
       const inc = state.incident.value;
+      if (parsed.kind === 'batch_result') {
+        if (!inc || inc.id !== parsed.file.incidentId) return { ok: false, error: 'no_incident' };
+        let applied = 0;
+        let already = 0;
+        const levels: DamageLevel[] = [];
+        for (const res of parsed.file.results) {
+          const out = await applyTeamResult(res);
+          if (out === 'applied') {
+            applied++;
+            levels.push(res.triage.damageLevel);
+          } else if (out === 'already') already++;
+        }
+        const maps = parsed.file.maps?.pack;
+        return { ok: true, kind: 'batch_result', applied, already, other: parsed.file.results.length - applied - already + parsed.skipped, levels, ...(maps ? { maps } : {}) };
+      }
+      const res = parsed.file;
       if (!inc || inc.id !== res.incidentId) return { ok: false, error: 'no_incident' };
-      const r = state.reports.value.find((x) => x.id === res.reportId);
-      if (!r || !isMine(r)) return { ok: false, error: 'no_report' };
-      if (r.ai.status === 'done' && r.ai.via === 'team_laptop' && r.triage?.damageLevel === res.triage.damageLevel)
-        return { ok: true, kind: 'result', reportId: r.id, level: r.triage.damageLevel, already: true };
-      if (r.ai.status !== 'awaiting' && r.ai.status !== 'failed') return { ok: false, error: 'not_waiting' };
-      const ev = await deps.evidence.load(r.id);
-      assessedHere.add(r.id);
-      await patchReport(r, {
-        triage: redactedWith({ ...res.triage, personalNames: res.names }).triage,
-        // Held back until names could be found on a device; without the note here, nothing is shared.
-        // Only the part the laptop read (teamNote) is redacted and shared.
-        noteRedacted: ev ? redact(teamNote(ev.note), res.names).text : '',
-        ai: {
-          status: 'done',
-          source: 'on_device',
-          ms: res.ms,
-          // Run 91: the demo's laptop runs scripted AI, and its Why line says so.
-          reason:
-            import.meta.env.VITE_DEMO === 'true'
-              ? L(
-                  'Scripted AI on a team laptop, in place of Gemini Nano. The photos went there by file, never to the cloud.',
-                  'IA guionizada en una laptop del equipo, en lugar de Gemini Nano. Las fotos llegaron por archivo, nunca a la nube.',
-                )
-              : L(
-                  'Gemini Nano on a team laptop. The photos went there by file, never to the cloud.',
-                  'Gemini Nano en una laptop del equipo. Las fotos llegaron por archivo, nunca a la nube.',
-                ),
-          via: 'team_laptop',
-        },
-      });
-      return { ok: true, kind: 'result', reportId: r.id, level: res.triage.damageLevel, already: false };
+      const out = await applyTeamResult(res);
+      if (out === 'no_report' || out === 'not_waiting') return { ok: false, error: out };
+      return { ok: true, kind: 'result', reportId: res.reportId, level: res.triage.damageLevel, already: out === 'already' };
+    },
+
+    /**
+     * Assess on a team laptop, phone side, for a whole shift: one file with every one of my reports in the open
+     * incident still waiting for an assessment (oldest first, at most TEAM_BATCH_MAX). Like the single file it
+     * holds the photos and the notes as typed, so the UI makes it only after a person's yes. Null if none.
+     * `maps`: this phone's saved street maps, and the areas it has (src/map/pack.ts), made by the UI.
+     */
+    async teamBatchFile(maps?: TeamMaps): Promise<{ text: string; name: string; count: number; left: number } | null> {
+      const inc = state.incident.value;
+      if (!inc) return null;
+      const waiting = teamWaiting();
+      const { buildTeamRequest, buildTeamBatch, teamBatchFileName, TEAM_BATCH_MAX } = await teamAssessChunk.load();
+      const at = new Date(now());
+      const requests: TeamRequest[] = [];
+      for (const r of waiting) {
+        if (requests.length >= TEAM_BATCH_MAX) break;
+        const ev = await deps.evidence.load(r.id);
+        if (ev) requests.push(buildTeamRequest({ id: inc.id, name: inc.name }, r, ev, at));
+      }
+      if (!requests.length) return null;
+      return { text: JSON.stringify(buildTeamBatch(inc, requests, at, maps)), name: teamBatchFileName('request', requests.length, at), count: requests.length, left: Math.max(0, waiting.length - requests.length) };
     },
 
     /**

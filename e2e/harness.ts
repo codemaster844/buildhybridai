@@ -121,6 +121,8 @@ export async function installHarness(page: Page, opts: HarnessOptions): Promise<
   } else await page.route(/firebaseremoteconfigrealtime\.googleapis\.com/, (r) => r.abort());
   // Firestore: no backend in e2e -> the SDK runs from its offline cache (writes stay "waiting to sync").
   await page.route(/firestore\.googleapis\.com/, (r) => r.abort());
+  // The street map's tiles: no third-party server in a test. The maps draw their pins on a plain background.
+  await page.route(/tiles\.openfreemap\.org/, (r) => r.abort());
   await page.route(/www\.google\.com\/recaptcha|www\.gstatic\.com\/recaptcha/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
 
   // 3) Gemini behind Firebase AI Logic.
@@ -161,6 +163,7 @@ export async function installHarness(page: Page, opts: HarnessOptions): Promise<
  */
 export function isHarnessNoise(text: string, url = ''): boolean {
   if (/googleapis\.com/.test(url) && /^Failed to load resource: net::/.test(text)) return true;
+  if (/tiles\.openfreemap\.org/.test(url) && /^Failed to load resource: net::/.test(text)) return true;
   // The `busy-once` cloud answers its first request with a 429 on purpose.
   if (/firebasevertexai\.googleapis\.com/.test(url) && /status of 429/.test(text)) return true;
   // The screenshots' local Firestore emulator while a test has cut the network (setOffline).

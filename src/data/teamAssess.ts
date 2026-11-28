@@ -74,8 +74,94 @@ export interface TeamResult {
   ms: number;
 }
 
+/**
+ * A day's waiting reports in one file (run on the Mac, Nov 26): the phone collects homes with no signal and no
+ * built-in AI, and at the end of a shift hands them all to a team laptop at once (AirDrop, Quick Share, a
+ * cable). The laptop's Gemini Nano works through the queue on its own device, offline, and hands back one
+ * file of results. Each item is a whole request or result, parsed exactly as a single file is.
+ */
+export const TEAM_BATCH_FORMAT = 'lantern-assess-batch';
+export const TEAM_BATCH_RESULT_FORMAT = 'lantern-assess-batch-result';
+/** At most this many reports per file (about 0.3 to 1 MB each with photos); the rest go in the next file. */
+export const TEAM_BATCH_MAX = 30;
+/** Up to 40 MB of photos and, beside them, up to 30 MB of saved street maps (base64 makes both a third bigger). */
+export const TEAM_BATCH_MAX_BYTES = 100 * 1024 * 1024;
+
+/** [west, south, east, north], as src/map/tiles.ts has it. */
+type Bbox = [number, number, number, number];
+/**
+ * Street maps travel with the reports (src/map/pack.ts): `pack` is the sender's saved maps (a lantern-map-pack,
+ * checked in full when it is imported, not here); `have` is the areas the phone already has, there when it asks
+ * for the laptop's other saved maps to come back with the results.
+ */
+export interface TeamMaps {
+  pack?: unknown;
+  have?: Bbox[];
+}
+
+export interface TeamBatch {
+  format: typeof TEAM_BATCH_FORMAT;
+  version: typeof TEAM_FILE_VERSION;
+  exportedAt: string;
+  incident: { id: string; name: string };
+  requests: TeamRequest[];
+  maps?: TeamMaps;
+}
+export interface TeamBatchResult {
+  format: typeof TEAM_BATCH_RESULT_FORMAT;
+  version: typeof TEAM_FILE_VERSION;
+  assessedAt: string;
+  incidentId: string;
+  results: TeamResult[];
+  maps?: { pack: unknown };
+}
+
 export type TeamFileError = 'not_json' | 'not_team_file' | 'newer_version' | 'too_big' | 'bad_file';
-export type TeamFileParse = { ok: true; kind: 'request'; file: TeamRequest } | { ok: true; kind: 'result'; file: TeamResult } | { ok: false; error: TeamFileError };
+export type TeamFileParse =
+  | { ok: true; kind: 'request'; file: TeamRequest }
+  | { ok: true; kind: 'result'; file: TeamResult }
+  /** `skipped`: items that weren't valid (or were for another incident), left out. */
+  | { ok: true; kind: 'batch'; file: TeamBatch; skipped: number }
+  | { ok: true; kind: 'batch_result'; file: TeamBatchResult; skipped: number }
+  | { ok: false; error: TeamFileError };
+
+export function buildTeamBatch(incident: { id: string; name: string }, requests: TeamRequest[], now = new Date(), maps?: TeamMaps): TeamBatch {
+  return {
+    format: TEAM_BATCH_FORMAT,
+    version: TEAM_FILE_VERSION,
+    exportedAt: now.toISOString(),
+    incident: { id: incident.id, name: incident.name },
+    requests: requests.slice(0, TEAM_BATCH_MAX),
+    ...(maps && (maps.pack || maps.have) ? { maps } : {}),
+  };
+}
+
+export function buildTeamBatchResult(incidentId: string, results: TeamResult[], now = new Date(), mapPack?: unknown): TeamBatchResult {
+  return {
+    format: TEAM_BATCH_RESULT_FORMAT,
+    version: TEAM_FILE_VERSION,
+    assessedAt: now.toISOString(),
+    incidentId,
+    results: results.slice(0, TEAM_BATCH_MAX),
+    ...(mapPack ? { maps: { pack: mapPack } } : {}),
+  };
+}
+
+const isBbox = (b: unknown): b is Bbox => Array.isArray(b) && b.length === 4 && b.every((n) => typeof n === 'number' && Number.isFinite(n));
+/** The maps part: a map pack is passed on as it came, to be checked in full when imported (src/map/pack.ts). */
+function parseMaps(v: unknown): TeamMaps | undefined {
+  if (!isObj(v)) return undefined;
+  const pack = isObj(v.pack) && v.pack.format === 'lantern-map-pack' ? v.pack : undefined;
+  const have = Array.isArray(v.have) ? v.have.filter(isBbox).slice(0, 50).map((b) => [...b] as Bbox) : undefined;
+  return pack || have ? { ...(pack ? { pack } : {}), ...(have ? { have } : {}) } : undefined;
+}
+
+/** "lantern-assess-batch-12-0926-1840.json": what it is, how many, when; nothing about the houses. */
+export function teamBatchFileName(kind: 'request' | 'result', n: number, now = new Date()): string {
+  const p = (v: number) => String(v).padStart(2, '0');
+  const at = `${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}`;
+  return `lantern-${kind === 'request' ? 'assess' : 'result'}-batch-${n}-${at}.json`;
+}
 
 export function buildTeamRequest(
   incident: { id: string; name: string },
@@ -161,19 +247,81 @@ function photo(v: unknown): TeamPhoto | null {
 
 /** Is this text a team-laptop file at all? (Cheap: lets the hand-off import route it.) */
 export function looksLikeTeamFile(text: string): boolean {
-  const head = text.slice(0, 200);
-  return head.includes(TEAM_REQUEST_FORMAT) || head.includes(TEAM_RESULT_FORMAT);
+  return /"lantern-assess-(request|result|batch|batch-result)"/.test(text.slice(0, 200));
 }
 
+const isBatch = (text: string) => /"lantern-assess-batch(-result)?"/.test(text.slice(0, 200));
+
 export function parseTeamFile(text: string): TeamFileParse {
-  if (text.length > HANDOFF_MAX_BYTES) return { ok: false, error: 'too_big' };
+  // A batch holds many reports' photos: it may be larger than one hand-off file.
+  if (text.length > (isBatch(text) ? TEAM_BATCH_MAX_BYTES : HANDOFF_MAX_BYTES)) return { ok: false, error: 'too_big' };
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
     return { ok: false, error: 'not_json' };
   }
-  if (!isObj(raw) || (raw.format !== TEAM_REQUEST_FORMAT && raw.format !== TEAM_RESULT_FORMAT) || typeof raw.version !== 'number') return { ok: false, error: 'not_team_file' };
+  if (!isObj(raw) || typeof raw.version !== 'number') return { ok: false, error: 'not_team_file' };
+  if (raw.format === TEAM_BATCH_FORMAT || raw.format === TEAM_BATCH_RESULT_FORMAT) {
+    if (raw.version > TEAM_FILE_VERSION) return { ok: false, error: 'newer_version' };
+    return parseBatch(raw);
+  }
+  return parseOne(raw);
+}
+
+function parseBatch(raw: Record<string, unknown>): TeamFileParse {
+  const items = raw.format === TEAM_BATCH_FORMAT ? raw.requests : raw.results;
+  if (!Array.isArray(items) || items.length > TEAM_BATCH_MAX) return { ok: false, error: 'bad_file' };
+  if (raw.format === TEAM_BATCH_FORMAT) {
+    const inc = raw.incident;
+    if (!isObj(inc) || typeof inc.id !== 'string' || !ID.test(inc.id) || typeof inc.name !== 'string') return { ok: false, error: 'bad_file' };
+    const requests: TeamRequest[] = [];
+    const maps = parseMaps(raw.maps);
+    for (const it of items) {
+      const p = isObj(it) ? parseOne(it) : null;
+      // One report per id, all in the batch's incident.
+      if (p?.ok && p.kind === 'request' && p.file.incident.id === inc.id && !requests.some((r) => r.reportId === p.file.reportId)) requests.push(p.file);
+    }
+    if (!requests.length) return { ok: false, error: 'bad_file' };
+    return {
+      ok: true,
+      kind: 'batch',
+      file: {
+        format: TEAM_BATCH_FORMAT,
+        version: TEAM_FILE_VERSION,
+        exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt.slice(0, 40) : '',
+        incident: requests[0]!.incident,
+        requests,
+        ...(maps ? { maps } : {}),
+      },
+      skipped: items.length - requests.length,
+    };
+  }
+  const incidentId = typeof raw.incidentId === 'string' && ID.test(raw.incidentId) ? raw.incidentId : undefined;
+  if (!incidentId) return { ok: false, error: 'bad_file' };
+  const results: TeamResult[] = [];
+  const pack = parseMaps(raw.maps)?.pack;
+  for (const it of items) {
+    const p = isObj(it) ? parseOne(it) : null;
+    if (p?.ok && p.kind === 'result' && p.file.incidentId === incidentId && !results.some((r) => r.reportId === p.file.reportId)) results.push(p.file);
+  }
+  return {
+    ok: true,
+    kind: 'batch_result',
+    file: {
+      format: TEAM_BATCH_RESULT_FORMAT,
+      version: TEAM_FILE_VERSION,
+      assessedAt: typeof raw.assessedAt === 'string' ? raw.assessedAt.slice(0, 40) : '',
+      incidentId,
+      results,
+      ...(pack ? { maps: { pack } } : {}),
+    },
+    skipped: items.length - results.length,
+  };
+}
+
+function parseOne(raw: Record<string, unknown>): TeamFileParse {
+  if ((raw.format !== TEAM_REQUEST_FORMAT && raw.format !== TEAM_RESULT_FORMAT) || typeof raw.version !== 'number') return { ok: false, error: 'not_team_file' };
   if (raw.version > TEAM_FILE_VERSION) return { ok: false, error: 'newer_version' };
 
   if (raw.format === TEAM_REQUEST_FORMAT) {

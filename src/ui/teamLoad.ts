@@ -7,3 +7,5 @@ import { lazyChunk, teamAssessChunk } from '../app/lazyChunk';
 
 const sheets = lazyChunk('TeamLaptop', () => import('./TeamLaptop'));
 export const loadTeamLaptop = () => Promise.all([sheets.load(), teamAssessChunk.load()]).then(([m]) => m);
+/** The team-laptop sheets once loaded (a watched folder's status shows only then). */
+export const teamLaptopLoaded = sheets.loaded;

@@ -726,6 +726,210 @@ test.describe('phone (390 × 844)', () => {
     expect(w.external).toEqual([]);
   });
 
+  test('a whole shift at once: three kept reports in one file, each assessed on the laptop in turn, one results file applies them all', async ({ page, browser }) => {
+    const w = await open(page, '#hybrid');
+    await page.getByRole('radiogroup', { name: 'Simulated device' }).getByRole('radio', { name: /No built-in AI/ }).click();
+    await tab(page, 'Field');
+    const kept: [string, string, string][] = [
+      ['412 Elm Street', 'Water 2 ft in the living room. Maria (78) uses oxygen.', 'flood'],
+      ['18 Oak Avenue', 'Tree through the roof, no one home.', 'tree'],
+      ['7 Pine Road', 'Shingles gone, family of four inside.', 'shingles'],
+    ];
+    for (const [i, [area, note, pic]] of kept.entries()) {
+      await page.locator('#new-assessment input[type=file]').first().setInputFiles(path.resolve(process.cwd(), 'e2e', 'fixtures', `${pic}.jpg`));
+      await page.getByLabel('Street or landmark').fill(area);
+      await page.locator('#new-assessment textarea').first().fill(note);
+      await page.getByRole('button', { name: /Assess damage/ }).click();
+      await page.getByRole('alertdialog').getByRole('button', { name: /Keep on device/ }).click();
+      await expect(page.locator('#my-reports').getByRole('button', { name: `Team laptop (${i + 1})` })).toBeVisible();
+    }
+
+    // The phone: every waiting report in one file, made only when a person presses the button.
+    await page.locator('#my-reports').getByRole('button', { name: 'Team laptop (3)' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Send the waiting reports to a team laptop' });
+    await expect(sheet).toContainText('3 reports on this phone are waiting for an assessment.');
+    await expect(sheet).toContainText('The file holds the photos and your notes as typed, names included.');
+    await animationsSettled(page);
+    expect(await serious(page, '#team-batch-sheet')).toEqual([]);
+    const [req] = await Promise.all([page.waitForEvent('download'), sheet.getByRole('button', { name: 'Make one file (3)' }).click()]);
+    expect(req.suggestedFilename()).toMatch(/^lantern-assess-batch-3-\d{4}-\d{4}\.json$/);
+    const reqText = await readFile((await req.path())!, 'utf8');
+    const batch = JSON.parse(reqText) as { format: string; requests: { area: string; note: string; photos: unknown[] }[] };
+    expect(batch.format).toBe('lantern-assess-batch');
+    expect(batch.requests.map((r) => r.area)).toEqual(['Elm Street', 'Oak Avenue', 'Pine Road']); // oldest first; no house number leaves
+    expect(batch.requests[0]!.note).toContain('Maria (78)'); // as typed: the laptop's Gemini Nano finds the names
+    expect(batch.requests.every((r) => r.photos.length === 1)).toBe(true);
+    await expect(sheet.getByRole('status')).toContainText(`Saved as ${req.suggestedFilename()}: 3 reports,`);
+
+    // The laptop, another browser profile: one import, Assess all, one file back.
+    const lapCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const lap = await lapCtx.newPage();
+    const lw = await open(lap, '#command');
+    await lap.getByLabel('Hand-off or team-laptop file to import').setInputFiles({ name: req.suggestedFilename(), mimeType: 'application/json', buffer: Buffer.from(reqText) });
+    const queue = lap.getByRole('dialog', { name: "A teammate's reports to assess" });
+    await expect(queue).toContainText('3 reports, 3 photos');
+    await animationsSettled(lap);
+    expect(await serious(lap, '#team-batch-assess')).toEqual([]);
+    await queue.getByRole('button', { name: 'Assess all on this device' }).click();
+    await expect(queue.locator('.batch-progress [role=status]')).toContainText('3 of 3 assessed');
+    await expect(queue.locator('.batch-progress [role=status]')).toContainText('0 B to the cloud');
+    await expect(queue.locator('.batch-row.is-done')).toHaveCount(3);
+    expect(await serious(lap, '#team-batch-assess')).toEqual([]);
+    const [res] = await Promise.all([lap.waitForEvent('download'), queue.getByRole('button', { name: 'Send 3 results back' }).click()]);
+    expect(res.suggestedFilename()).toMatch(/^lantern-result-batch-3-\d{4}-\d{4}\.json$/);
+    const resText = await readFile((await res.path())!, 'utf8');
+    expect((JSON.parse(resText) as { results: unknown[] }).results).toHaveLength(3);
+    expect(resText).not.toContain('/9j/'); // no photo comes back
+    expect(resText).not.toContain('oxygen'); // nor the note
+    expect(lw.problems).toEqual([]);
+    expect(lw.external).toEqual([]);
+    await lapCtx.close();
+
+    // Back on the phone: all three applied in one go, the names redacted here, and the button goes.
+    await sheet.getByLabel('Results file from the team laptop').setInputFiles({ name: res.suggestedFilename(), mimeType: 'application/json', buffer: Buffer.from(resText) });
+    await expect(page.getByText(/^Assessed on a team laptop: 3 reports \(/)).toBeVisible();
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('#my-reports').getByRole('button', { name: /^Team laptop/ })).toHaveCount(0);
+    await expect(page.locator('#my-reports-title')).toBeFocused();
+    await expect(page.locator('#my-reports')).not.toContainText('Awaiting AI');
+    await expect(page.locator('#my-reports')).not.toContainText('Maria');
+    // Opened twice: nothing changes.
+    await noSideScroll(page);
+    expect(w.problems).toEqual([]);
+    expect(w.external).toEqual([]);
+  });
+
+  test('a whole shift at once, the demo playing the laptop (360 × 640): one file out, each report in turn, one file back', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    const w = await open(page, '#hybrid');
+    await page.getByRole('radiogroup', { name: 'Simulated device' }).getByRole('radio', { name: /No built-in AI/ }).click();
+    await tab(page, 'Field');
+    for (const [i, pic] of ['flood', 'tree'].entries()) {
+      await page.locator('#new-assessment input[type=file]').first().setInputFiles(path.resolve(process.cwd(), 'e2e', 'fixtures', `${pic}.jpg`));
+      await page.getByLabel('Street or landmark').fill(`${i + 4} Elm Street`);
+      await page.getByRole('button', { name: /Assess damage/ }).click();
+      await page.getByRole('alertdialog').getByRole('button', { name: /Keep on device/ }).click();
+      await expect(page.locator('#my-reports').getByRole('button', { name: `Team laptop (${i + 1})` })).toBeAttached();
+    }
+    await page.locator('#my-reports').getByRole('button', { name: 'Team laptop (2)' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Send the waiting reports to a team laptop' });
+    const play = sheet.getByRole('button', { name: "Play the laptop's part (demo)" });
+    await play.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter'); // a second press: still one run
+    const list = sheet.getByRole('list', { name: 'Team laptop, step by step' });
+    const steps = list.getByRole('listitem');
+    await expect(steps).toHaveCount(3);
+    await expect(list).toBeFocused();
+    await expect(steps.nth(1)).toContainText("The team laptop's scripted AI, in place of Gemini Nano, assessed 2 of 2, one after another");
+    await expect(steps.nth(2)).toContainText('Assessed on a team laptop: 2 reports');
+    await animationsSettled(page);
+    expect(await serious(page, '#team-batch-sheet')).toEqual([]);
+    await sheet.getByRole('button', { name: 'Done' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('#my-reports')).not.toContainText('Awaiting AI');
+    await noSideScroll(page);
+    expect(w.problems).toEqual([]);
+    expect(w.external).toEqual([]);
+  });
+
+  test('street maps ride along with a shift: the phone’s go to the laptop, the laptop’s the phone lacks come back; a map file opens from Hand off', async ({ page, browser }) => {
+    // Each device has one saved area, put in its storage here: the demo build fetches nothing off the site.
+    const tileOf = (lng: number, lat: number) => {
+      const r = (lat * Math.PI) / 180;
+      return `${Math.floor(((lng + 180) / 360) * 16384)}/${Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 16384)}`;
+    };
+    const CLIFTON: [number, number, number, number] = [-74.1375, 40.8501, -74.1362, 40.8511];
+    const PATERSON: [number, number, number, number] = [-74.1725, 40.9163, -74.1712, 40.9173];
+    const PASSAIC: [number, number, number, number] = [-74.129, 40.8562, -74.1277, 40.8572];
+    const seed = async (p: Page, bbox: number[], tile: string, reload: boolean) => {
+      await p.evaluate(
+        async ({ bbox, tile }) => {
+          const style = { version: 8, sources: { openmaptiles: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } }, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', layers: [] };
+          const c = await caches.open('lantern-map-v1');
+          await c.put('https://tiles.openfreemap.org/styles/positron', new Response(JSON.stringify(style), { headers: { 'content-type': 'application/json' } }));
+          await c.put(`https://lantern-map.invalid/tile/14/${tile}.pbf`, new Response(new Uint8Array([26, 2, 8, 1]), { headers: { 'x-bytes': '4' } }));
+          localStorage.setItem('lantern.mapAreas.v1', JSON.stringify([{ id: `a${tile.replace('/', '')}`, bbox, tiles: 7, bytes: 40_000, savedAt: 1 }]));
+        },
+        { bbox, tile },
+      );
+      if (reload) await p.reload();
+    };
+    const keys = (p: Page) => p.evaluate(async () => (await (await caches.open('lantern-map-v1')).keys()).map((r) => r.url));
+    const areas = (p: Page) => p.evaluate(() => (JSON.parse(localStorage.getItem('lantern.mapAreas.v1') ?? '[]') as unknown[]).length);
+
+    // The phone: one saved area (Clifton), two reports kept for a team laptop.
+    let w = await open(page, '#hybrid');
+    await seed(page, CLIFTON, tileOf(-74.1368, 40.8506), true);
+    w = await open(page, '#hybrid');
+    await page.getByRole('radiogroup', { name: 'Simulated device' }).getByRole('radio', { name: /No built-in AI/ }).click();
+    await tab(page, 'Field');
+    for (const [i, pic] of ['flood', 'tree'].entries()) {
+      await page.locator('#new-assessment input[type=file]').first().setInputFiles(path.resolve(process.cwd(), 'e2e', 'fixtures', `${pic}.jpg`));
+      await page.getByLabel('Street or landmark').fill(`${i + 4} Elm Street`);
+      await page.getByRole('button', { name: /Assess damage/ }).click();
+      await page.getByRole('alertdialog').getByRole('button', { name: /Keep on device/ }).click();
+      await expect(page.locator('#my-reports').getByRole('button', { name: `Team laptop (${i + 1})` })).toBeAttached();
+    }
+    await page.locator('#my-reports').getByRole('button', { name: 'Team laptop (2)' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Send the waiting reports to a team laptop' });
+    const swap = sheet.getByRole('checkbox', { name: /Swap saved street maps/ });
+    await expect(swap).toBeChecked();
+    await expect(sheet.locator('.team-maps')).toContainText("This phone's 1 map area (39 KB) goes with the reports");
+    const [req] = await Promise.all([page.waitForEvent('download'), sheet.getByRole('button', { name: 'Make one file (2)' }).click()]);
+    const reqText = await readFile((await req.path())!, 'utf8');
+    const batch = JSON.parse(reqText) as { maps: { have: number[][]; pack: { areas: unknown[]; tiles: Record<string, string>; res: Record<string, string> } } };
+    expect(batch.maps.have).toEqual([CLIFTON]);
+    expect(batch.maps.pack.areas).toHaveLength(1);
+    expect(Object.keys(batch.maps.pack.tiles)).toEqual([`14/${tileOf(-74.1368, 40.8506)}`]);
+    expect(Object.keys(batch.maps.pack.res)).toEqual(['styles/positron']);
+    await expect(sheet.getByRole('status')).toContainText('2 reports and 1 map area');
+
+    // The laptop: the phone's map is kept at once; its own (Paterson) goes back with the results.
+    const lapCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const lap = await lapCtx.newPage();
+    const lw = await open(lap, '#command');
+    // Nothing here needs the network: `lw.external` below fails on any request off the site.
+    await seed(lap, PATERSON, tileOf(-74.1718, 40.9168), false);
+    await lap.getByLabel('Hand-off or team-laptop file to import').setInputFiles({ name: req.suggestedFilename(), mimeType: 'application/json', buffer: Buffer.from(reqText) });
+    const queue = lap.getByRole('dialog', { name: "A teammate's reports to assess" });
+    await expect(queue.locator('.team-maps-in')).toContainText('Saved 1 map area from the phone (39 KB)');
+    expect(await areas(lap)).toBe(2);
+    expect(await keys(lap)).toContain(`https://lantern-map.invalid/tile/14/${tileOf(-74.1368, 40.8506)}.pbf`);
+    await queue.getByRole('button', { name: 'Assess all on this device' }).click();
+    await expect(queue.locator('.batch-row.is-done')).toHaveCount(2);
+    await expect(queue.getByRole('checkbox', { name: /Send this laptop's saved street maps too/ })).toBeChecked();
+    await expect(queue.locator('.team-maps')).toContainText("1 map area the phone doesn't have");
+    await animationsSettled(lap);
+    expect(await serious(lap, '#team-batch-assess')).toEqual([]);
+    const [res] = await Promise.all([lap.waitForEvent('download'), queue.getByRole('button', { name: 'Send 2 results back' }).click()]);
+    const resText = await readFile((await res.path())!, 'utf8');
+    const back = JSON.parse(resText) as { maps: { pack: { areas: { bbox: number[] }[]; tiles: Record<string, string> } } };
+    expect(back.maps.pack.areas.map((a) => a.bbox)).toEqual([PATERSON]); // not the phone's own, sent back
+    expect(Object.keys(back.maps.pack.tiles)).toEqual([`14/${tileOf(-74.1718, 40.9168)}`]);
+    await expect(queue.locator('.team-status')).toContainText('With it: 1 map area.');
+
+    // A map file alone, opened from Hand off: one person's download serves the team.
+    await queue.getByRole('button', { name: 'Done' }).click();
+    const file = { format: 'lantern-map-pack', version: 1, exportedAt: '', areas: [{ bbox: PASSAIC, tiles: 7, bytes: 30_000, savedAt: 1 }], res: {}, tiles: { [`14/${tileOf(-74.1284, 40.8567)}`]: 'GgIIAQ==' } };
+    await lap.getByLabel('Hand-off or team-laptop file to import').setInputFiles({ name: 'lantern-map-1-area-1126.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+    await expect(lap.getByText(/^Saved 1 map area from the file \(29 KB\)/)).toBeVisible();
+    expect(await areas(lap)).toBe(3);
+    expect(lw.problems).toEqual([]);
+    expect(lw.external).toEqual([]);
+    await lapCtx.close();
+
+    // Back on the phone, offline (the team-laptop code is already here): the results and the laptop's map in one go.
+    await page.context().setOffline(true);
+    await sheet.getByLabel('Results file from the team laptop').setInputFiles({ name: res.suggestedFilename(), mimeType: 'application/json', buffer: Buffer.from(resText) });
+    await expect(page.getByText(/Assessed on a team laptop: 2 reports .*Saved 1 map area from the laptop \(39 KB\)/)).toBeVisible();
+    expect(await areas(page)).toBe(2);
+    expect(await keys(page)).toContain(`https://lantern-map.invalid/tile/14/${tileOf(-74.1718, 40.9168)}.pbf`);
+    await page.context().setOffline(false);
+    expect(w.problems).toEqual([]);
+    expect(w.external).toEqual([]);
+  });
+
   test('Try a sample request (360 × 640): the laptop’s side in one click on the simulated Gemini Nano, nothing kept, one Done; in Spanish too', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     const w = await open(page, '#command');

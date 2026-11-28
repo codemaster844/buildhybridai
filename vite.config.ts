@@ -47,7 +47,8 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,webmanifest,json}'],
+          // mjs: MapLibre's worker (src/map/MapView.tsx), so the street map draws with no signal.
+          globPatterns: ['**/*.{js,mjs,css,html,svg,png,jpg,woff2,webmanifest,json}'],
           // Relative in the demo, which can be served from any sub-path: Workbox resolves it against sw.js.
           navigateFallback: demo ? 'index.html' : '/index.html',
           // Never let the service worker answer Firebase's reserved URLs with the app shell.

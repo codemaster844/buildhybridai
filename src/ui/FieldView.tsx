@@ -24,6 +24,8 @@ import { GEMINI_READ, NoteMarks } from './NoteMarks';
 import { Card, Empty, HAZARD_ICON, inTime, NEED_ICON, onDeviceWords, PlanHint, ReceiptView, RouteBadge, RouteNotTakenLine, Segmented, SeverityChip, Spinner, TagList, TierChip, timeAgo, useNow, whereRan } from './parts';
 import { revealBand, revealResult, spotlight } from './spotlight';
 import { tourLeadShowing } from './tourState';
+import { kitChunk, mapChunk, streetChunk, useChunk } from './mapLoad';
+import { autoGps, setAutoGps } from './autoGps';
 
 const MAX_PHOTOS = 3;
 
@@ -145,7 +147,7 @@ export function FieldView({ demo }: { demo?: DemoControls } = {}) {
       <NewAssessment laptop={!!demo?.handheld} />
       <div class="stack">
         {last ? <ResultCard report={last} demo={demo} /> : <EmptyResult demo={!!demo} />}
-        <Card title={`${L('My reports', 'Mis informes')}${mine.length ? ` (${mine.length})` : ''}`} icon="doc" id="my-reports">
+        <Card title={`${L('My reports', 'Mis informes')}${mine.length ? ` (${mine.length})` : ''}`} icon="doc" id="my-reports" focusableTitle actions={<TeamBatchButton demo={!!demo} />}>
           {mine.length === 0 ? (
             <Empty icon="camera">
               {L(
@@ -161,9 +163,48 @@ export function FieldView({ demo }: { demo?: DemoControls } = {}) {
             </ul>
           )}
         </Card>
+        <KitSlot />
       </div>
     </div>
   );
+}
+
+/**
+ * A phone with no built-in AI: every report still waiting, in one file for a team laptop's Gemini Nano
+ * (src/ui/TeamLaptop.tsx). Collect all day, assess at base, offline.
+ */
+function TeamBatchButton({ demo }: { demo: boolean }) {
+  const { state, derived, actions } = useController();
+  const n = derived.teamWaiting.value;
+  const device = state.device.value;
+  const [Sheet, setSheet] = useState<null | (typeof import('./TeamLaptop'))['TeamBatchRequestSheet']>(null);
+  if (!Sheet && (n === 0 || (device !== 'unsupported' && device !== 'unavailable'))) return null;
+  const open = async () => {
+    try {
+      const m = await loadTeamLaptop();
+      setSheet(() => m.TeamBatchRequestSheet);
+    } catch (e) {
+      actions.toast('warn', notLoaded(e, L("Couldn't load the team-laptop steps. Try again once online.", 'No se pudieron cargar los pasos de la laptop del equipo. Vuelva a intentarlo con conexión.')), 8000);
+    }
+  };
+  return (
+    <>
+      <button type="button" class="btn btn--sm btn--ghost" onClick={() => void open()}>
+        <Icon name="laptop" size={15} />
+        {L(`Team laptop (${n})`, `Laptop (${n})`)}
+      </button>
+      {Sheet && <Sheet demo={demo} onClose={() => setSheet(null)} />}
+    </>
+  );
+}
+
+/**
+ * Ready for the field: its code is asked for once the first screen has rendered, as Hybrid AI's is, so it
+ * has arrived before a signal that drops soon after the first visit can stop it.
+ */
+function KitSlot() {
+  const m = useChunk(kitChunk);
+  return m ? <m.FieldKit /> : null;
 }
 
 /**
@@ -267,7 +308,7 @@ function useLocation() {
   const [loc, setLoc] = useState<{ lat: number; lng: number; accuracyM?: number } | null>(null);
   const [status, setStatus] = useState<'idle' | 'locating' | 'error'>('idle');
   const locating = useRef(false);
-  const locate = () => {
+  const locate = (auto?: boolean) => {
     if (locating.current) return;
     if (!('geolocation' in navigator)) return setStatus('error');
     locating.current = true;
@@ -277,6 +318,7 @@ function useLocation() {
         locating.current = false;
         setLoc({ lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), accuracyM: Math.round(p.coords.accuracy) });
         setStatus('idle');
+        if (auto !== true) setAutoGps(true);
       },
       () => {
         locating.current = false;
@@ -286,7 +328,24 @@ function useLocation() {
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   };
-  return { loc, setLoc, status, locate };
+  /**
+   * The automatic fix, when a report starts (its first photo or word, at the door, not as the last one is
+   * sent): only once location is allowed, so it never asks out of the blue.
+   */
+  const auto = () => {
+    if (!autoGps.value) return;
+    const p = navigator.permissions?.query({ name: 'geolocation' });
+    if (!p) return locate(true);
+    p.then((s) => s.state === 'granted' && locate(true), () => {});
+  };
+  return { loc, setLoc, status, locate, auto };
+}
+
+/** Field's map of the fix: loads on first use; nothing (the line of text stays) without WebGL or the file. */
+function HereSlot({ loc, onMove }: { loc: { lat: number; lng: number; accuracyM?: number }; onMove: (lat: number, lng: number) => void }) {
+  const [failed, setFailed] = useState(false);
+  const m = useChunk(mapChunk, !failed);
+  return m && !failed ? <m.HereMap {...loc} onMove={onMove} onFail={() => setFailed(true)} /> : null;
 }
 
 /** laptop: the demo on a phone, whose on-device reads run on its simulated laptop (the card says so since run 89). */
@@ -301,7 +360,7 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const { loc, setLoc, status, locate } = useLocation();
+  const { loc, setLoc, status, locate, auto } = useLocation();
   const [samples, setSamples] = useState<Sample[]>([]);
 
   useEffect(() => {
@@ -309,6 +368,29 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
     void loadSamples().then((list) => live && setSamples(list));
     return () => void (live = false);
   }, []);
+
+  // A fix of its own for each report, taken as it starts.
+  const started = photos.length > 0 || note.trim().length > 0;
+  useEffect(() => {
+    if (started && !loc && status === 'idle') auto();
+  }, [started]);
+
+  // The street from the map's own tiles (saved on the device, or the network), filled in only where the
+  // volunteer hasn't typed one: their words always stay.
+  const areaAuto = useRef('');
+  useEffect(() => {
+    if (!loc) return;
+    let live = true;
+    streetChunk
+      .load()
+      .then(async (m) => {
+        const s = await m.streetAt(loc.lat, loc.lng);
+        // No named street close to this fix: the last house's street, filled in by Lantern, goes too.
+        if (live) setArea((a) => (a.trim() && a !== areaAuto.current ? a : (areaAuto.current = s ? m.streetText(s) : '')));
+      })
+      .catch(() => {});
+    return () => void (live = false);
+  }, [loc?.lat, loc?.lng]);
 
   useEffect(() => {
     const next = photos.map((p) => URL.createObjectURL(p.blob));
@@ -562,7 +644,10 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
 
         <div class="row-2">
           <label class="field">
-            <span class="field__label">{L('Street or landmark', 'Calle o punto de referencia')}</span>
+            <span class="field__label">
+              {L('Street or landmark', 'Calle o punto de referencia')}
+              {area && area === areaAuto.current && <span class="field__from"> · {L('from the map', 'del mapa')}</span>}
+            </span>
             <ui-input onvaluechange={(e) => setArea(e.detail.value)}>
               <input
                 type="text"
@@ -578,21 +663,33 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
             <button
               type="button"
               class="btn btn--ghost"
-              onClick={locate}
+              onClick={() => locate()}
               aria-disabled={status === 'locating' ? 'true' : undefined}
               aria-busy={status === 'locating' ? 'true' : undefined}
             >
               <Icon name="pin" size={16} />
-              {loc
-                ? `±${loc.accuracyM ?? '?'} m`
-                : status === 'locating'
-                  ? L('Locating…', 'Ubicando…')
+              {status === 'locating'
+                ? L('Locating…', 'Ubicando…')
+                : loc
+                  ? loc.accuracyM === undefined
+                    ? L('Pin set by hand', 'Marcado a mano')
+                    : `±${loc.accuracyM} m`
                   : status === 'error'
                     ? L('Unavailable — retry', 'No disponible: reintentar')
                     : L('Add GPS (works offline)', 'Agregar GPS (sin conexión también)')}
             </button>
           </div>
         </div>
+        {loc && <HereSlot loc={loc} onMove={(lat, lng) => setLoc({ lat, lng })} />}
+        <p class="field__hint muted">
+          {loc
+            ? (loc.accuracyM ?? 0) > 50
+              ? L(`Weak fix (±${loc.accuracyM} m): tap to try again.`, `GPS débil (±${loc.accuracyM} m): toque para reintentar.`)
+              : ''
+            : autoGps.value
+              ? L('GPS is added on its own as each report starts.', 'El GPS se agrega solo al empezar cada informe.')
+              : L('Add GPS once; Lantern then adds it to every report.', 'Agregue el GPS una vez; Lantern lo agregará a cada informe.')}
+        </p>
 
         <div class="assess__submit">
           {working && state.activeRun.value ? <RunStatus photos={photos.length} laptop={laptop} /> : <PlanHint plan={plan} />}

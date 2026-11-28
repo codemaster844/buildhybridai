@@ -751,6 +751,17 @@ code {
   font-weight: var(--w-bold);
   color: var(--text-2);
 }
+.field__from {
+  font-weight: var(--w-medium);
+  color: var(--good);
+}
+.field__hint {
+  margin: calc(-1 * var(--s-1)) 0 0;
+  font-size: var(--t-1);
+}
+.field__hint:empty {
+  display: none;
+}
 input[type='text'],
 input:not([type]),
 textarea {
@@ -2847,6 +2858,16 @@ div.live > .route-badge {
 .map figcaption {
   font-size: var(--t-1);
   margin-top: var(--s-1);
+}
+.map__street {
+  justify-self: start;
+  margin-top: var(--s-2);
+}
+/* The plot's `.map svg` rule is for the plot: the button's icon keeps its own size (at 320 px it pushed the label off the card). */
+.map .map__street svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
 }
 .map {
   margin: 0;
@@ -5609,6 +5630,103 @@ body:has(.toast) .arrival-live {
   display: grid;
   gap: var(--s-2);
   margin: 12px 0;
+}
+.team-maps {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  margin: var(--s-3) 0;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--t-2);
+  cursor: pointer;
+}
+.team-maps input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--device);
+}
+.team-maps > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.team-maps-in {
+  font-size: var(--t-2);
+}
+.team-maps-in .icon {
+  vertical-align: -2px;
+  color: var(--device);
+}
+.batch-progress {
+  display: grid;
+  gap: var(--s-1);
+  margin: var(--s-3) 0 var(--s-2);
+  font-size: var(--t-2);
+}
+.batch-progress progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--device);
+}
+.batch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  max-height: min(46vh, 420px);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.batch-row {
+  display: grid;
+  grid-template-columns: 2ch 1fr auto;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--t-2);
+}
+.batch-row:first-child {
+  border-top: 0;
+}
+.batch-row.is-running {
+  background: var(--device-bg);
+}
+.batch-row__n {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.batch-row__what {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.batch-row__err {
+  display: block;
+  color: var(--danger);
+  font-size: var(--t-1);
+}
+.batch-row__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+.handoff__inbox {
+  margin-top: var(--s-2);
+}
+.inbox p {
+  margin: 0 0 var(--s-1);
+  font-size: var(--t-2);
+}
+.inbox .icon {
+  color: var(--device);
+  vertical-align: -2px;
 }
 .team-status:empty {
   display: none;

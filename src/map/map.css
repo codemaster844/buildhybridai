@@ -1,0 +1,106 @@
+/* Lantern's street maps (src/map/MapView.tsx), injected with the map chunk. */
+.lmap {
+  position: relative;
+  display: grid;
+  gap: var(--s-1);
+  margin-top: var(--s-2);
+}
+.lmap__canvas {
+  height: 200px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--bg-2);
+}
+.lmap--reports .lmap__canvas {
+  height: clamp(240px, 38vh, 380px);
+}
+.lmap--pick .lmap__canvas {
+  height: clamp(260px, 48vh, 440px);
+}
+.lmap__note {
+  position: absolute;
+  inset: auto var(--s-2) calc(var(--s-2) + 22px);
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  font-size: var(--t-1);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.lmap--here .lmap__note {
+  bottom: calc(var(--s-2) + 44px);
+}
+.lmap__hint {
+  margin: 0;
+  font-size: var(--t-1);
+}
+/* A report's pin: its queue number on its damage colour. */
+.mk {
+  min-width: 30px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  border: 2px solid var(--bg);
+  background: var(--affected);
+  color: var(--sev-ink);
+  font: var(--w-bold) 11px / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+}
+.mk:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+.mk--destroyed {
+  background: var(--destroyed);
+}
+.mk--major {
+  background: var(--major);
+}
+.mk--minor {
+  background: var(--minor);
+}
+.mk--inaccessible {
+  background: var(--inaccessible);
+}
+.mk--no_damage {
+  background: var(--no_damage);
+}
+.mk.is-critical {
+  height: 26px;
+  min-width: 36px;
+  border-radius: 13px;
+  font-size: 12px;
+  animation: mk-pulse 1.8s ease-out infinite;
+}
+@keyframes mk-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 70%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk.is-critical {
+    animation: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 55%, transparent);
+  }
+}
+.lmap .maplibregl-popup-content {
+  background: var(--surface);
+  color: var(--text);
+  font: var(--t-2) / 1.35 var(--font);
+  border-radius: var(--radius-xs);
+  padding: 8px 10px;
+}
+.lmap .maplibregl-popup-tip {
+  border-top-color: var(--surface) !important;
+  border-bottom-color: var(--surface) !important;
+}
+.lmap .maplibregl-ctrl-attrib {
+  font-size: 10px;
+}
