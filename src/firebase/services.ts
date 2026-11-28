@@ -67,7 +67,9 @@ export function initFirebase(config: FirebaseWebConfig, configSource: ConfigSour
     appCheck = initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
   }
 
-  const ai = getAI(app, { backend: new GoogleAIBackend() });
+  // App Check enforces Firebase AI Logic with replay protection, which accepts only limited-use
+  // tokens: each cloud request fetches a fresh one, so a captured token can't be replayed.
+  const ai = getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
 
   // Offline-first: writes land in IndexedDB immediately and sync when the network returns.
   const db = initializeFirestore(app, {
