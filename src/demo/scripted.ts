@@ -18,6 +18,12 @@ export function scriptedRespond(system: string, user: string): string {
     return m ? tag : false;
   };
 
+  // ---- The trapped check: the same rule as the assessment's "trapped" below, on the note alone ----
+  if (/check one fact/.test(system)) {
+    const m = /trapped|stuck|atrapad/.exec(t.replace(/\nis anyone trapped\?$/, ''));
+    return JSON.stringify({ trapped: !!m, quote: m ? m[0] : '' });
+  }
+
   // ---- Situation report (Markdown) from the de-identified payload ----
   if (/situation report/i.test(system)) {
     const lines = user.split('\n');

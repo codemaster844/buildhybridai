@@ -1,6 +1,6 @@
 import type { ImageInput } from './engine';
 import { EXTRACT_SCHEMA, TRIAGE_SCHEMA, TRIAGE_SCHEMA_ES } from './schemas';
-import { parseExtraction, parseTriageRead, type TriageRead } from './parse';
+import { extractJsonObject, ParseError, parseExtraction, parseTriageRead, type TriageRead } from './parse';
 import type { Budget, TaskKind } from './types';
 import type { Extraction } from '../data/model';
 
@@ -94,6 +94,29 @@ Use only the data provided. Do not invent places, numbers or names. Counts must 
     return t;
   },
 };
+
+/**
+ * Not a routed task: one narrow question Gemini Nano is asked again, on the device, when its own
+ * assessment says someone is trapped (see trappedCheck.ts). Read with the same photos.
+ */
+export const TRAPPED_CHECK = {
+  system: `You check one fact in a disaster volunteer's field note, in English or Spanish, and return JSON.
+trapped is true only when the note (or a photo, when there is one) shows a person cannot get out or leave on their own: stuck, pinned, on a roof or in an attic to escape water, cut off by water, unable to leave, or waiting for rescue. Someone who is at home, elderly, ill, on oxygen or without power is not trapped. quote: the words of the note that say so, copied exactly; empty when trapped is false.`,
+  schema: {
+    type: 'object',
+    properties: { trapped: { type: 'boolean' }, quote: { type: 'string' } },
+    required: ['trapped', 'quote'],
+  } as Record<string, unknown>,
+  parse: (text: string): boolean => {
+    const trapped = (extractJsonObject(text) as { trapped?: unknown } | null)?.trapped;
+    if (typeof trapped !== 'boolean') throw new ParseError('No "trapped" answer', text);
+    return trapped;
+  },
+};
+
+export function trappedCheckText(note: string): string {
+  return `Field note: ${note.trim() || '(none)'}\nIs anyone trapped?`;
+}
 
 export function triageText(note: string, area: string, photoCount: number): string {
   return [

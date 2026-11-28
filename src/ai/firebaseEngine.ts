@@ -73,8 +73,8 @@ export class FirebaseEngine implements InferenceEngine {
    */
   private lanes = new Map<string, Promise<void>>();
 
-  private keyOf(req: Pick<EngineRequest, 'task' | 'mode' | 'cloudModel' | 'inputLanguage'>): string {
-    return `${req.task}|${req.mode}|${req.cloudModel}|${req.inputLanguage ?? 'en'}`;
+  private keyOf(req: Pick<EngineRequest, 'task' | 'variant' | 'mode' | 'cloudModel' | 'inputLanguage'>): string {
+    return `${req.task}${req.variant ? `:${req.variant}` : ''}|${req.mode}|${req.cloudModel}|${req.inputLanguage ?? 'en'}`;
   }
 
   /** Waits for the model's earlier call; resolves to this call's release. */
@@ -115,7 +115,7 @@ export class FirebaseEngine implements InferenceEngine {
     private readonly defaultCloudModel: () => string,
   ) {}
 
-  private model(req: Pick<EngineRequest, 'task' | 'mode' | 'system' | 'schema' | 'cloud' | 'cloudModel' | 'inputLanguage'>): GenerativeModel {
+  private model(req: Pick<EngineRequest, 'task' | 'variant' | 'mode' | 'system' | 'schema' | 'cloud' | 'cloudModel' | 'inputLanguage'>): GenerativeModel {
     const key = this.keyOf(req);
     let m = this.models.get(key);
     if (!m) {

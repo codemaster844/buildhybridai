@@ -150,6 +150,8 @@ export interface Receipt {
   photos: number;
   /** Run 55: the route a photo assessment didn't take, as it stood (see `RouteNotTaken`). */
   notTaken?: RouteNotTaken;
+  /** Gemini Nano said someone is trapped, and was asked again on the device (trappedCheck.ts). Its time is in totalMs. */
+  trappedCheck?: { kept: boolean; asks: number; ms: number };
 }
 
 /**

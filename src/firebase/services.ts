@@ -31,6 +31,7 @@ import {
 import { parsePolicy, policyDefaultsForRemoteConfig, type ParsedPolicy } from '../ai/policy';
 import type { DeviceAvailability } from '../ai/types';
 import { appCheckModeFromEnv, type AppCheckMode, type ConfigSource, type FirebaseWebConfig } from './config';
+import { LazyReCaptchaEnterpriseProvider } from './lazyRecaptcha';
 
 export interface FirebaseServices {
   app: FirebaseApp;
@@ -59,10 +60,11 @@ export function initFirebase(config: FirebaseWebConfig, configSource: ConfigSour
       (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = appCheckMode.token;
     }
     // In debug mode the SDK exchanges the registered debug token and never asks the provider, so we
-    // use an inert CustomProvider rather than loading reCAPTCHA with no real site key.
+    // use an inert CustomProvider rather than loading reCAPTCHA with no real site key. reCAPTCHA starts
+    // only with a signal: a page opened offline would otherwise keep a widget that never loaded.
     const provider =
       appCheckMode.kind === 'recaptcha'
-        ? new ReCaptchaEnterpriseProvider(appCheckMode.siteKey)
+        ? (new LazyReCaptchaEnterpriseProvider(appCheckMode.siteKey) as unknown as ReCaptchaEnterpriseProvider)
         : new CustomProvider({ getToken: () => Promise.reject(new Error('App Check debug mode: attestation provider unused')) });
     appCheck = initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
   }

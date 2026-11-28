@@ -1,5 +1,5 @@
 import { batch, computed, signal } from '@preact/signals';
-import { estimateCloudBytes, type InferenceEngine } from '../ai/engine';
+import { estimateCloudBytes, type ImageInput, type InferenceEngine } from '../ai/engine';
 import { applyReceipt, EMPTY_LEDGER, loadLedger, saveLedger, type Ledger } from '../ai/ledger';
 import { parsePolicy, type ParsedPolicy } from '../ai/policy';
 import { planRoute } from '../ai/router';
@@ -7,6 +7,7 @@ import { runTask, type RunResult } from '../ai/runner';
 import { keepQuotes, withoutQuotes } from '../data/evidence';
 import { backoffMs, diagnose, failureFix, failureText, type FailureCause } from '../ai/failures';
 import { EXTRACT, SECOND_OPINION, SITREP, TRIAGE, limitImages, sitrepText, triageText } from '../ai/tasks';
+import { checkTrapped } from '../ai/trappedCheck';
 import type { Consent, DeviceAvailability, InferenceSource, NoteLanguage, Receipt, RouteContext, RouteOverride, RoutePlan, TaskMeta } from '../ai/types';
 import { NEEDS, type DamageLevel, type Extraction, type GeoPoint, type Incident, type Need, type Report, type Sitrep, type Triage } from '../data/model';
 import { toImageInputs, type EvidenceStore, type StoredPhoto } from '../data/photos';
@@ -361,7 +362,28 @@ export function createController(deps: ControllerDeps) {
    * fallback, whatever the session's photo consent or route override says. Used for a teammate's
    * request and for Diagnostics' on-device check.
    */
-  function triageOnDeviceOnly(
+  /** An on-device "trapped" is asked again on the device before it can rank a report Critical (trappedCheck.ts). */
+  async function recheckTrapped(
+    eng: InferenceEngine,
+    res: RunResult<TriageRead>,
+    input: { note: string; images: ImageInput[]; lang?: NoteLanguage; signal?: AbortSignal },
+  ): Promise<RunResult<TriageRead>> {
+    const v = res.value;
+    if (res.source !== 'on_device' || !v?.needs.includes('trapped')) return res;
+    const check = await checkTrapped(eng, {
+      note: input.note,
+      images: input.images,
+      cloudModel: state.policy.value.policy.cloudModel,
+      inputLanguage: input.lang ?? 'en',
+      signal: input.signal,
+    });
+    const value = check.kept
+      ? v
+      : { ...v, needs: v.needs.filter((n) => n !== 'trapped'), ...(v.evidence ? { evidence: v.evidence.filter((e) => e.tag !== 'trapped') } : {}) };
+    return { ...res, value, receipt: { ...res.receipt, totalMs: res.receipt.totalMs + check.ms, trappedCheck: check } };
+  }
+
+  async function triageOnDeviceOnly(
     eng: InferenceEngine,
     input: { note: string; area: string; lang: NoteLanguage; photos: { base64: string; hint?: string }[] },
     reason: string,
@@ -370,7 +392,7 @@ export function createController(deps: ControllerDeps) {
     const images = input.photos.map((p) => ({ mimeType: 'image/jpeg' as const, base64: p.base64, ...(p.hint ? { hint: p.hint } : {}) }));
     const plan: RoutePlan = { decision: 'run', mode: 'only_on_device', expected: 'on_device', reason, budget: { maxImages: DEVICE_MAX_IMAGES }, photosMayLeaveDevice: false };
     const onRaw = extra.onRaw;
-    return runTask(eng, {
+    const res = await runTask(eng, {
       spec: onRaw
         ? {
             ...TRIAGE,
@@ -391,6 +413,7 @@ export function createController(deps: ControllerDeps) {
         return { text: triageText(input.note, input.area, imgs.length), images: imgs };
       },
     });
+    return recheckTrapped(eng, res, { note: input.note, images: limitImages(images, plan.budget), lang: input.lang, signal: extra.signal });
   }
 
   function record(receipt: Receipt) {
@@ -503,8 +526,12 @@ export function createController(deps: ControllerDeps) {
           ? ({ onDevice, index }) => (state.activeRun.value = { task: kind, onDevice, attempt: index, startedAt: index === 0 ? startedAt : now(), cancel: () => stop.abort() })
           : undefined,
       });
-      if (res.receipt.attempts.length) record(res.receipt);
-      return translateNote || !res.value ? res : { ...res, value: plain(res.value) };
+      const checked =
+        kind === 'triage'
+          ? await recheckTrapped(deps.engine, res, { note: evidence.note, images: build(res.plan.budget, 'only_on_device').images, lang: evidence.lang, signal: stop?.signal })
+          : res;
+      if (checked.receipt.attempts.length) record(checked.receipt);
+      return translateNote || !checked.value ? checked : { ...checked, value: plain(checked.value) };
     } finally {
       if (stop) state.activeRun.value = null;
     }

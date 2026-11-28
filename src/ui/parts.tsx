@@ -395,6 +395,19 @@ export function ReceiptView({ receipt, open: initiallyOpen = false, title }: { r
               </li>
             ))}
           </ol>
+          {receipt.trappedCheck && (
+            <p class="receipt__note">
+              {receipt.trappedCheck.kept
+                ? L(
+                    `“Person trapped” was asked about again on this device, and kept (${formatMs(receipt.trappedCheck.ms)}).`,
+                    `Se volvió a preguntar por «Persona atrapada» en este dispositivo, y se mantuvo (${formatMs(receipt.trappedCheck.ms)}).`,
+                  )
+                : L(
+                    `“Person trapped” was asked about again on this device, twice: neither answer found anyone trapped, so it was dropped (${formatMs(receipt.trappedCheck.ms)}).`,
+                    `Se volvió a preguntar por «Persona atrapada» en este dispositivo, dos veces: ninguna respuesta encontró a nadie atrapado, así que se quitó (${formatMs(receipt.trappedCheck.ms)}).`,
+                  )}
+            </p>
+          )}
         </div>
       )}
     </div>

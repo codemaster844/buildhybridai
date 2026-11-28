@@ -14,6 +14,8 @@ export interface ImageInput {
 /** A single inference request, independent of where it runs. */
 export interface EngineRequest {
   task: TaskKind;
+  /** A second prompt for the same task (the trapped check): its own model, and its own session on the device. */
+  variant?: string;
   mode: HybridMode;
   /** System prompt. Sent as `systemInstruction` in the cloud and as an initial system prompt on-device. */
   system: string;

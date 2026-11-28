@@ -153,6 +153,9 @@ class Engine implements InferenceEngine {
   calls: EngineRequest[] = [];
   fail = false;
   level: Triage['damageLevel'] = 'major';
+  needs: Triage['needs'] = ['medical'];
+  /** The answer to the trapped check. */
+  trapped = true;
   /** Holds a run until the test releases it. */
   gate: Promise<void> | null = null;
   constructor(public device: DeviceAvailability) {}
@@ -162,7 +165,8 @@ class Engine implements InferenceEngine {
     if (req.mode !== 'only_in_cloud' && this.device !== 'available') throw new Error('On-device model is not available.');
     if (this.fail) throw new Error('The model crashed (simulated).');
     const source = req.mode === 'only_in_cloud' ? 'in_cloud' : 'on_device';
-    return { text: JSON.stringify({ ...tri(), damageLevel: this.level }), source, cloudBytes: source === 'in_cloud' ? 1000 : 0 };
+    if (req.variant === 'trapped-check') return { text: JSON.stringify({ trapped: this.trapped, quote: '' }), source, cloudBytes: 0 };
+    return { text: JSON.stringify({ ...tri(), damageLevel: this.level, needs: this.needs }), source, cloudBytes: source === 'in_cloud' ? 1000 : 0 };
   }
   async deviceAvailability() {
     return this.device;
@@ -278,6 +282,23 @@ describe('assess on a team laptop', () => {
     await laptop.c.actions.refreshDevice();
     expect(await laptop.c.actions.assessTeamRequest(req, [photo])).toMatchObject({ ok: false, reason: 'no_device' });
     expect(laptop.engine.calls.map((r) => r.mode)).toEqual(['only_on_device', 'only_on_device']);
+  });
+
+  it('a "trapped" from the laptop\'s Gemini Nano is asked again there, on the device: two noes take it off the result, a yes keeps it', async () => {
+    const laptop = await device('laptop', 'team-lead');
+    laptop.engine.needs = ['trapped', 'medical'];
+    laptop.engine.trapped = false;
+    const req = JSON.parse(request()) as TeamRequest;
+    const dropped = await laptop.c.actions.assessTeamRequest(req, [photo]);
+    if (!dropped.ok) throw new Error('not assessed');
+    expect(dropped.triage.needs).toEqual(['medical']);
+    const checks = laptop.engine.calls.filter((r) => r.variant === 'trapped-check');
+    expect(checks.map((r) => r.mode)).toEqual(['only_on_device', 'only_on_device']);
+    expect(checks[0].text).toContain('Maria (78) uses oxygen.');
+    laptop.engine.trapped = true;
+    const kept = await laptop.c.actions.assessTeamRequest(req, [photo]);
+    if (!kept.ok) throw new Error('not assessed');
+    expect(kept.triage.needs).toEqual(['trapped', 'medical']);
   });
 
   it('a laptop whose Gemini Nano is still downloading says so, not that it never can; neither one runs anything', async () => {
