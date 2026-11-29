@@ -101,14 +101,6 @@ export function ReportDetail({ report, onClose }: { report: ReportView; onClose:
             <p class="detail__note" data-agent-secret lang={ev?.lang ?? 'en'}>
               {typed}
             </p>
-            {report.noteRedacted && (
-              <>
-                <p class="detail__label">{L('What the team gets', 'Lo que recibe el equipo')}</p>
-                <p class="detail__note is-redacted" lang={report.noteLang ?? 'en'}>
-                  {report.noteRedacted}
-                </p>
-              </>
-            )}
           </>
         ) : report.noteRedacted ? (
           <>

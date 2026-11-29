@@ -78,7 +78,7 @@ afterEach(() => {
 });
 
 describe('a report opens in a sheet: its photos, the note as typed, and the rest', () => {
-  it('from My reports: both photos, the note as typed beside what the team gets, the assessment and where; Done closes it', async () => {
+  it('from My reports: both photos, the note as typed, the assessment and where; Done closes it', async () => {
     const urls: string[] = [];
     const revoked: string[] = [];
     vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
@@ -100,7 +100,8 @@ describe('a report opens in a sheet: its photos, the note as typed, and the rest
     expect(photos.map((p) => p.getAttribute('width'))).toEqual(['1024', '768']);
     expect(within(sheet).getByText(TYPED)).toBeTruthy();
     expect(within(sheet).getByText('As typed, on this device only')).toBeTruthy();
-    expect(within(sheet).getByText(/Spoke with \[person\] \(81\)/)).toBeTruthy();
+    // The owner reads their own note; the redacted copy the team gets isn't repeated under it.
+    expect(within(sheet).queryByText(/\[person\]/)).toBeNull();
     expect(within(sheet).getByText(/the resident relies on oxygen/)).toBeTruthy();
     expect(within(sheet).getByText('~36 in')).toBeTruthy();
     expect(within(sheet).getByText(/40\.72811, -74\.07612 · ±8 m/)).toBeTruthy();

@@ -76,7 +76,7 @@ test('on-device: photo + note assessed by Gemini Nano, nothing sent to the cloud
   expect(problems).toEqual([]);
 });
 
-test('a saved report opens: its photo decoded from this device, the note as typed beside what the team gets; Command opens it too', async ({ page }) => {
+test('a saved report opens: its photo decoded from this device and the note as typed; Command opens it too', async ({ page }) => {
   const { problems, cloudCalls } = await boot(page, { device: 'available' });
   await assess(page, { note: NOTES.flood, area: '412 Elm Street', photo: 'flood' });
   const row = page.locator('#my-reports .report-row').first();
@@ -85,9 +85,8 @@ test('a saved report opens: its photo decoded from this device, the note as type
   const img = sheet.getByRole('img', { name: 'Photo 1 of 1' });
   await expect(img).toBeVisible();
   expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-  await expect(sheet.locator('.detail__note').first()).toHaveText(NOTES.flood);
-  await expect(sheet.locator('.detail__note.is-redacted')).toContainText('[person]');
-  await expect(sheet.locator('.detail__note.is-redacted')).not.toContainText('Maria');
+  await expect(sheet.locator('.detail__note')).toHaveCount(1);
+  await expect(sheet.locator('.detail__note')).toHaveText(NOTES.flood);
   if (process.env.DETAIL_SHOT) await page.screenshot({ path: process.env.DETAIL_SHOT });
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
