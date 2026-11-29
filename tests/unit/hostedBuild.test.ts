@@ -90,4 +90,10 @@ describe('deploy wiring', () => {
     const fb = JSON.parse(readFileSync('firebase.json', 'utf8')) as Record<string, unknown>;
     expect(Object.keys(fb).filter((k) => k !== 'emulators').sort()).toEqual(['firestore', 'hosting', 'remoteconfig']);
   });
+
+  it('Hosting lets the site itself use the microphone, for voice notes, and nothing it embeds', () => {
+    const fb = JSON.parse(readFileSync('firebase.json', 'utf8')) as { hosting: { headers: { headers: { key: string; value: string }[] }[] } };
+    const policy = fb.hosting.headers.flatMap((h) => h.headers).find((h) => h.key === 'Permissions-Policy')?.value;
+    expect(policy).toMatch(/(^|, )microphone=\(self\)(,|$)/);
+  });
 });
