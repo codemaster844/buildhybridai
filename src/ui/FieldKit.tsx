@@ -18,6 +18,7 @@ import { mapChunk, useChunk } from './mapLoad';
 import { Card, Spinner } from './parts';
 import { sendFile } from './sendFile';
 import { Sheet } from './Sheet';
+import { checkVoice, getVoicePacks, voicePacks } from './voice';
 import css from './fieldKit.css?inline';
 
 if (typeof document !== 'undefined' && !document.querySelector('style[data-field-kit]')) {
@@ -97,6 +98,20 @@ export function FieldKit() {
   const progress = state.downloadProgress.value;
   const pending = derived.pendingSync.value;
   const embedded = isEmbedded();
+  const packs = voicePacks.value;
+  const [voiceFailed, setVoiceFailed] = useState(false);
+  useEffect(() => {
+    void checkVoice('en');
+    void checkVoice('es');
+  }, []);
+  // Chrome's speech packs for the note languages it can recognize on the device; none, and there's no line for it.
+  const voiceLangs = (['en', 'es'] as const).filter((l) => packs[l] === 'available' || packs[l] === 'downloadable' || packs[l] === 'downloading');
+  const voiceToGet = voiceLangs.filter((l) => packs[l] === 'downloadable');
+  const voiceWords = voiceLangs.map((l) => (l === 'en' ? L('English', 'inglés') : L('Spanish', 'español'))).join(L(' and ', ' y '));
+  const getVoice = async () => {
+    setVoiceFailed(false);
+    setVoiceFailed(!(await getVoicePacks(voiceToGet)));
+  };
 
   const allowGps = () =>
     navigator.geolocation?.getCurrentPosition(
@@ -146,6 +161,33 @@ export function FieldKit() {
             title: L('No built-in model in this browser', 'Este navegador no tiene modelo integrado'),
             detail: L('With no signal, reports wait for it, and you can make the call yourself.', 'Sin señal, los informes esperan y usted puede dar su propia evaluación.'),
           },
+    ...(voiceLangs.length
+      ? [
+          voiceLangs.some((l) => packs[l] === 'downloading')
+            ? { id: 'voice', mark: 'todo' as Mark, title: L('Getting voice notes', 'Descargando las notas de voz'), detail: L('Downloading Chrome’s speech pack…', 'Descargando el paquete de voz de Chrome…'), action: <Spinner /> }
+            : voiceToGet.length
+              ? {
+                  id: 'voice',
+                  mark: 'todo' as Mark,
+                  title: L('Get voice notes', 'Active las notas de voz'),
+                  detail: voiceFailed
+                    ? L('The speech pack didn’t download. Try again where there’s signal.', 'El paquete de voz no se descargó. Inténtelo de nuevo donde haya señal.')
+                    : L(`Speak notes instead of typing, with no signal: Chrome downloads its speech pack (${voiceWords}) once.`, `Dicte las notas en vez de escribirlas, sin señal: Chrome descarga su paquete de voz (${voiceWords}) una vez.`),
+                  action: (
+                    <button type="button" class="btn btn--sm" onClick={() => void getVoice()}>
+                      <Icon name="mic" size={15} />
+                      {L('Download', 'Descargar')}
+                    </button>
+                  ),
+                }
+              : {
+                  id: 'voice',
+                  mark: 'ok' as Mark,
+                  title: L('Voice notes work with no signal', 'Las notas de voz funcionan sin señal'),
+                  detail: L(`Press Speak by the note (${voiceWords}): Chrome turns speech into text on this device. No audio is sent or saved.`, `Pulse Hablar junto a la nota (${voiceWords}): Chrome convierte la voz en texto en este dispositivo. No se envía ni se guarda audio.`),
+                },
+        ]
+      : []),
     {
       id: 'map',
       mark: areas.length ? 'ok' : 'todo',

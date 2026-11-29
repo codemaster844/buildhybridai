@@ -7,3 +7,4 @@ import '@ui-sdk/web/popover';
 import '@ui-sdk/web/segmented-control';
 import '@ui-sdk/web/switch';
 import '@ui-sdk/web/textarea';
+import '@ui-sdk/web/toggle';

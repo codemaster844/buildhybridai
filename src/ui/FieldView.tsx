@@ -26,6 +26,8 @@ import { revealBand, revealResult, spotlight } from './spotlight';
 import { tourLeadShowing } from './tourState';
 import { kitChunk, mapChunk, streetChunk, useChunk } from './mapLoad';
 import { autoGps, setAutoGps } from './autoGps';
+import { appendSpoken } from './voice';
+import { SpeakButton, useVoiceNote, VoiceLine } from './VoiceNote';
 
 const MAX_PHOTOS = 3;
 
@@ -362,6 +364,15 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const { loc, setLoc, status, locate, auto } = useLocation();
   const [samples, setSamples] = useState<Sample[]>([]);
+  const voice = useVoiceNote(lang, (text) => setNote((n) => appendSpoken(n, text)));
+  // Assess while Chrome is still listening: stop, and send once the last words are in the note.
+  const [sendAfterVoice, setSendAfterVoice] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!sendAfterVoice || voice.listening) return;
+    setSendAfterVoice(false);
+    formRef.current?.requestSubmit();
+  }, [sendAfterVoice, voice.listening]);
 
   useEffect(() => {
     let live = true;
@@ -500,6 +511,11 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
 
   const submit = async (e: Event) => {
     e.preventDefault();
+    if (voice.listening) {
+      voice.stop();
+      setSendAfterVoice(true);
+      return;
+    }
     if (!canSubmit) return;
     setWorking(true);
     setError(null);
@@ -532,7 +548,7 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
 
   return (
     <Card title={L('New assessment', 'Nueva evaluación')} icon="camera" id="new-assessment" class="assess">
-      <form onSubmit={submit} class="assess__form">
+      <form onSubmit={submit} class="assess__form" ref={formRef}>
         <div
           class={`dropzone ${photos.length ? 'has-photos' : ''}`}
           onDragOver={(e) => e.preventDefault()}
@@ -601,15 +617,18 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
             <label class="field__label" for="field-note">
               {L('Field note', 'Nota de campo')}
             </label>
-            <Segmented<NoteLanguage>
-              label={L('Note language', 'Idioma de la nota')}
-              value={lang}
-              onChange={switchLanguage}
-              options={[
-                { value: 'en', label: 'English' },
-                { value: 'es', label: 'Español' },
-              ]}
-            />
+            <div class="field__tools">
+              <SpeakButton voice={voice} busy={working || sendAfterVoice} />
+              <Segmented<NoteLanguage>
+                label={L('Note language', 'Idioma de la nota')}
+                value={lang}
+                onChange={switchLanguage}
+                options={[
+                  { value: 'en', label: 'English' },
+                  { value: 'es', label: 'Español' },
+                ]}
+              />
+            </div>
           </div>
           {/* An AI agent may write the note but never read it back: it can hold names before redaction. */}
           <ui-textarea data-agent-secret onvaluechange={(e) => setNote(e.detail.value)}>
@@ -622,6 +641,7 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
               onInput={(e) => !isDefined('ui-textarea') && setNote((e.target as HTMLTextAreaElement).value)}
             />
           </ui-textarea>
+          <VoiceLine voice={voice} />
           {lang === 'es' && (
             <p class="field__hint muted">
               <Icon name="globe" size={13} />{' '}

@@ -4313,6 +4313,49 @@ body:has(.toast) .arrival-live {
   padding: 4px var(--s-3);
   font-size: var(--t-1);
 }
+.field__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+ui-toggle {
+  display: contents;
+}
+.speak {
+  font-size: var(--t-1);
+  min-height: 30px;
+}
+.speak[aria-pressed='true'] {
+  color: var(--device);
+  background: var(--device-bg);
+  border-color: var(--device-border);
+}
+.voice-line.is-on {
+  color: var(--text);
+}
+.voice-line__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--device);
+}
+.voice-line__heard {
+  color: var(--text-2);
+  font-style: italic;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voice-line__dot {
+    animation: voice-pulse 1.2s ease-in-out infinite;
+  }
+}
+@keyframes voice-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
 .field__hint {
   display: flex;
   gap: var(--s-2);

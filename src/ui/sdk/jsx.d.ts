@@ -24,6 +24,11 @@ declare module 'preact' {
         oncheckedchange?: (e: UiEvent<boolean>) => void;
       };
       'ui-switch-thumb': Part;
+      'ui-toggle': Part & {
+        pressed?: boolean;
+        disabled?: boolean;
+        onpressedchange?: (e: UiEvent<boolean>) => void;
+      };
       'ui-dialog': Part & {
         open?: boolean;
         modal?: boolean | 'trap-focus';
