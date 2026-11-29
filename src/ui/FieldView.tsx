@@ -28,6 +28,8 @@ import { kitChunk, mapChunk, streetChunk, useChunk } from './mapLoad';
 import { autoGps, setAutoGps } from './autoGps';
 import { appendSpoken } from './voice';
 import { SpeakButton, useVoiceNote, VoiceLine } from './VoiceNote';
+import { OpenReport } from './reportDetailLoad';
+import { markOwnPhotos, ownPhotos } from './ownPhotos';
 
 const MAX_PHOTOS = 3;
 
@@ -137,6 +139,8 @@ export function FieldView({ demo }: { demo?: DemoControls } = {}) {
   const { state } = c;
   const last = state.reports.value.find((r) => r.id === state.lastAssessedId.value);
   const mine = c.derived.myReports.value;
+  const [openId, setOpenId] = useState<string | null>(null);
+  const opened = openId ? mine.find((r) => r.id === openId) : undefined;
   useEffect(
     () => () => {
       pendingReveal = null;
@@ -160,10 +164,19 @@ export function FieldView({ demo }: { demo?: DemoControls } = {}) {
           ) : (
             <ul class="report-list">
               {mine.map((r) => (
-                <ReportRow key={r.id} report={r} onOpen={() => (state.lastAssessedId.value = r.id)} active={r.id === last?.id} />
+                <ReportRow
+                  key={r.id}
+                  report={r}
+                  onOpen={() => {
+                    state.lastAssessedId.value = r.id;
+                    setOpenId(r.id);
+                  }}
+                  active={r.id === last?.id}
+                />
               ))}
             </ul>
           )}
+          {opened && <OpenReport report={opened} onClose={() => setOpenId(null)} />}
         </Card>
         <KitSlot />
       </div>
@@ -554,7 +567,7 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
-            void addFiles(e.dataTransfer?.files ?? null);
+            void addFiles(e.dataTransfer?.files ?? null).then((ok) => ok && markOwnPhotos());
           }}
         >
           {photos.length > 0 && (
@@ -594,12 +607,12 @@ function NewAssessment({ laptop }: { laptop: boolean }) {
             multiple
             hidden
             onChange={(e) => {
-              void addFiles((e.target as HTMLInputElement).files);
+              void addFiles((e.target as HTMLInputElement).files).then((ok) => ok && markOwnPhotos());
               (e.target as HTMLInputElement).value = '';
             }}
           />
         </div>
-        {samples.length > 0 && photos.length < MAX_PHOTOS && (
+        {samples.length > 0 && photos.length < MAX_PHOTOS && !ownPhotos.value && (
           <div class="samples">
             <span class="muted">{L('No photos handy? Try a sample:', '¿No tiene fotos? Pruebe un ejemplo:')}</span>
             {samples.map((s) => (

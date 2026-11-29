@@ -14,6 +14,7 @@ import { Icon } from './icons';
 import { lastFocusedElement, useKeepFocus } from './keepFocus';
 import { downloadNote, onDeviceWords, whereRan } from './parts';
 import { photoClause } from './photoRule';
+import { ownPhotos } from './ownPhotos';
 import { loadHybridView } from './hybridLoad';
 import { scrollToSettled, spotlight, stickyHeaderBottom } from './spotlight';
 import {
@@ -85,7 +86,7 @@ export function Tour({ tab, go, demo, inHand = null }: { tab: Tab; go: (t: Tab) 
   // Run 47: a first visit to the hosted app is a new, empty incident, so there is no queue to name.
   // Offer what Command offers there (gated the same way): the sample teams' practice reports, marked
   // Sample, kept in this browser. One tap, and the line above names the queue's top report.
-  const offer = done === 0 && !first && !!state.incident.value && state.practiceCount.value === 0 && derived.teamReports.value === 0;
+  const offer = done === 0 && !first && !!state.incident.value && state.practiceCount.value === 0 && derived.teamReports.value === 0 && !ownPhotos.value;
   const tryPractice = () => {
     actions.addPracticeReports();
     // The button goes; the line that replaces it takes focus, so a screen reader reads who is first.
@@ -704,7 +705,7 @@ function StepBody({ step, tab, go, laptop }: { step: TourStep; tab: Tab; go: (t:
     }
     case 'command': {
       // A new incident used by one person has no team yet: Command offers practice reports.
-      const alone = c.derived.teamReports.value === 0 && state.practiceCount.value === 0;
+      const alone = c.derived.teamReports.value === 0 && state.practiceCount.value === 0 && !ownPhotos.value;
       if (tab !== 'command') {
         // Who writes it, from its plan once online: the cloud by default; Gemini Nano under the On-device override.
         const s = sitrep({ online: true });

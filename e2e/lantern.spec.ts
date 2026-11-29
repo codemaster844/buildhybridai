@@ -76,6 +76,64 @@ test('on-device: photo + note assessed by Gemini Nano, nothing sent to the cloud
   expect(problems).toEqual([]);
 });
 
+test('a saved report opens: its photo decoded from this device, the note as typed beside what the team gets; Command opens it too', async ({ page }) => {
+  const { problems, cloudCalls } = await boot(page, { device: 'available' });
+  await assess(page, { note: NOTES.flood, area: '412 Elm Street', photo: 'flood' });
+  const row = page.locator('#my-reports .report-row').first();
+  await row.click();
+  const sheet = page.getByRole('dialog', { name: 'Elm Street' });
+  const img = sheet.getByRole('img', { name: 'Photo 1 of 1' });
+  await expect(img).toBeVisible();
+  expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await expect(sheet.locator('.detail__note').first()).toHaveText(NOTES.flood);
+  await expect(sheet.locator('.detail__note.is-redacted')).toContainText('[person]');
+  await expect(sheet.locator('.detail__note.is-redacted')).not.toContainText('Maria');
+  if (process.env.DETAIL_SHOT) await page.screenshot({ path: process.env.DETAIL_SHOT });
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(row).toBeFocused();
+
+  // Command: the whole queue row opens the same sheet, by keyboard too.
+  await openTab(page, 'Command');
+  const open = page.getByRole('button', { name: 'Open report: Elm Street' });
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Elm Street' }).getByRole('img', { name: 'Photo 1 of 1' })).toBeVisible();
+  await page.getByRole('dialog', { name: 'Elm Street' }).getByRole('button', { name: 'Done' }).click();
+  await expect(open).toBeFocused();
+  expect(cloudCalls).toHaveLength(0);
+  expect(problems).toEqual([]);
+});
+
+test('the try-out prompts step aside once this device has used a photo of its own, and stay gone after a reload', async ({ page }) => {
+  const { problems } = await boot(page, { device: 'available' });
+  const tryOuts = async (shown: boolean) => {
+    await openTab(page, 'Field');
+    await expect(page.getByText('No photos handy? Try a sample:')).toHaveCount(shown ? 1 : 0);
+    await openTab(page, 'Command');
+    await expect(page.getByRole('button', { name: /Add practice reports/ })).toHaveCount(shown ? 1 : 0);
+    const handoff = page.getByRole('region', { name: 'Hand off' });
+    await expect(handoff.getByRole('button', { name: 'Try a sample request' })).toHaveCount(shown ? 1 : 0);
+    await expect(handoff.getByRole('button', { name: 'Try a sample file' })).toHaveCount(shown ? 1 : 0);
+    await openTab(page, 'Field');
+  };
+  await expect(page.getByRole('button', { name: /Flooded home \(drawing\)/ })).toBeVisible();
+  await tryOuts(true);
+  // A sample photo is still a try-out: the prompts stay.
+  await page.getByRole('button', { name: /Flooded home \(drawing\)/ }).click();
+  await expect(page.getByRole('list', { name: 'Selected photos' }).getByRole('img')).toHaveCount(1);
+  await expect(page.getByText('No photos handy? Try a sample:')).toBeVisible();
+  await page.getByRole('button', { name: /Remove photo/ }).first().click();
+
+  await page.locator('input[type=file]').setInputFiles(fixture('flood'));
+  await expect(page.getByRole('list', { name: 'Selected photos' }).getByRole('img')).toHaveCount(1);
+  await tryOuts(false);
+  await page.reload();
+  await expect(page.getByLabel('Field note')).toBeVisible();
+  await tryOuts(false);
+  expect(problems).toEqual([]);
+});
+
 test('a cloud second opinion on an on-device result: its send shows on its own badge and receipt, not on the assessment\'s', async ({ page }) => {
   const { problems, cloudCalls } = await boot(page, { device: 'available' });
   await page.getByRole('button', { name: /Flooded home \(drawing\)/ }).click();

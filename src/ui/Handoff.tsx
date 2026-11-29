@@ -9,6 +9,7 @@ import { L, count, uiLang } from '../i18n';
 import { useController } from './context';
 import { canShareFile, clipboardWritable, download, isEmbedded, shareFile } from './frame';
 import { Icon } from './icons';
+import { ownPhotos } from './ownPhotos';
 import { Card, Segmented } from './parts';
 import { Sheet } from './Sheet';
 import { notLoaded } from './notLoaded';
@@ -258,7 +259,7 @@ export function HandoffCard({ reports, demo = false, onOpenIncident }: { reports
                 "It also opens a team-laptop file: a teammate's photos to assess on this device's Gemini Nano (one report or a whole shift), or the results for your own reports.",
                 'También abre un archivo de laptop del equipo: fotos de alguien del equipo para evaluar con el Gemini Nano de este dispositivo (un informe o un turno entero), o los resultados de sus propios informes.',
               )}
-              {nanoHere && (
+              {nanoHere && !ownPhotos.value && (
                 <>
                   {' '}
                   <button type="button" class="link-btn" onClick={() => void trySampleRequest()}>
@@ -299,15 +300,17 @@ export function HandoffCard({ reports, demo = false, onOpenIncident }: { reports
                 </button>
               </p>
             ) : (
-              <p class="muted handoff__fine">
-                <button type="button" class="link-btn" onClick={() => void importText(actions.sampleHandoffText() ?? '')}>
-                  {L(`Try a sample file`, 'Probar un archivo de ejemplo')}
-                </button>
-                {L(
-                  `: ${SAMPLE_HANDOFF_COUNT} reports from a fictional team cut off on the north side (practice; never uploaded).`,
-                  `: ${SAMPLE_HANDOFF_COUNT} informes de un equipo ficticio aislado en el lado norte (práctica; nunca se suben).`,
-                )}
-              </p>
+              !ownPhotos.value && (
+                <p class="muted handoff__fine">
+                  <button type="button" class="link-btn" onClick={() => void importText(actions.sampleHandoffText() ?? '')}>
+                    {L(`Try a sample file`, 'Probar un archivo de ejemplo')}
+                  </button>
+                  {L(
+                    `: ${SAMPLE_HANDOFF_COUNT} reports from a fictional team cut off on the north side (practice; never uploaded).`,
+                    `: ${SAMPLE_HANDOFF_COUNT} informes de un equipo ficticio aislado en el lado norte (práctica; nunca se suben).`,
+                  )}
+                </p>
+              )
             )}
           </section>
         </div>

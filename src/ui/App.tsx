@@ -7,6 +7,7 @@ import type { DemoControls } from './Demo';
 import { hybridViewLoaded, loadHybridView } from './hybridLoad';
 import { loadExportFiles } from './exportLoad';
 import { loadHandoff } from './handoffLoad';
+import { loadReportDetail } from './reportDetailLoad';
 import { isGone, UpdatedLine } from './notLoaded';
 import { Tour } from './Tour';
 import { currentStep, leaveTourLanding, restartTour, setTourView, tour } from './tourState';
@@ -64,6 +65,7 @@ export function App(props: AppProps) {
     loadHybridView().catch(() => {});
     loadHandoff().catch(() => {});
     loadExportFiles().catch(() => {});
+    loadReportDetail().catch(() => {});
   }, []);
 
   return (

@@ -2403,6 +2403,40 @@ a.btn {
   gap: 8px;
   flex-wrap: wrap;
 }
+/* The place is the row's button: stretched over the whole row, so a press anywhere opens the report. */
+.prio__item {
+  position: relative;
+}
+.prio__open {
+  order: 1;
+  flex-basis: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.prio__open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+}
+.prio__open:focus-visible {
+  outline: none;
+}
+.prio__open:focus-visible::after {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .prio__item:hover .prio__area {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
 .prio__area {
   order: 1;
   flex-basis: 100%;
@@ -5916,4 +5950,54 @@ ui-toggle {
 }
 .modal .scripted {
   margin-block: 0;
+}
+
+/* A report, opened (src/ui/ReportDetail.tsx). */
+.detail__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.detail__meta {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-2);
+}
+.detail__photos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.detail__photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 42vh;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+@media (min-width: 560px) {
+  .detail__photos:has(li + li) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.detail__label {
+  margin: var(--s-2) 0 4px;
+  font-size: var(--t-1);
+  color: var(--muted);
+}
+.detail__note {
+  margin: 0 0 var(--s-2);
+  padding: var(--s-2) 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.detail__note.is-redacted {
+  background: var(--bg-2);
+  color: var(--text-2);
 }

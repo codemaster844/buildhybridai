@@ -12,6 +12,8 @@ import { isGone, UpdatedLine } from './notLoaded';
 import { isEmbedded } from './frame';
 import { Icon } from './icons';
 import { exportFiles, withExportFiles } from './exportLoad';
+import { ownPhotos } from './ownPhotos';
+import { OpenReport } from './reportDetailLoad';
 import { Sheet } from './Sheet';
 import { revealResult, scrollToSettled, stickyHeaderBottom } from './spotlight';
 import { Card, Empty, Markdown, onDeviceWords, PlanHint, ReceiptView, RouteBadge, SeverityChip, Spinner, TagList, TierChip, timeAgo } from './parts';
@@ -189,7 +191,7 @@ function Practice() {
       </div>
     );
   }
-  if (derived.teamReports.value > 0) return null;
+  if (derived.teamReports.value > 0 || ownPhotos.value) return null;
   return (
     <div class="practice" role="note" aria-label={L('Practice reports', 'Informes de práctica')}>
       <Icon name="users" size={18} />
@@ -334,6 +336,8 @@ function ExportCsv({ reports }: { reports: ReportView[] }) {
 }
 
 export function PriorityList({ reports }: { reports: ReportView[] }) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const opened = openId ? reports.find((r) => r.id === openId) : undefined;
   const ranked = byUrgency(reports.filter(isRanked)).slice(0, 25);
   // Run 54: on the latest report to reach the team, from its own record: made with no signal, and how many
   // reached the team before it. Its rank says the rest (R01, above all of them).
@@ -385,7 +389,11 @@ export function PriorityList({ reports }: { reports: ReportView[] }) {
                 <div class="prio__line">
                   <TierChip tier={tier} />
                   <SeverityChip level={t.damageLevel} />
-                  <span class="prio__area">{r.area || L('Unspecified area', 'Zona sin indicar')}</span>
+                  {/* The whole row opens the report (CSS stretches this button over it). */}
+                  <button type="button" class="prio__open" onClick={() => setOpenId(r.id)}>
+                    <span class="sr-only">{L('Open report:', 'Abrir informe:')}</span>{' '}
+                    <span class="prio__area">{r.area || L('Unspecified area', 'Zona sin indicar')}</span>
+                  </button>
                   {r.sample && (
                     <span class="sample-tag" title={L('Practice report from a fictional team: only in this browser', 'Informe de práctica de un equipo ficticio: solo en este navegador')}>
                       {L('Sample', 'Muestra')}
@@ -438,6 +446,7 @@ export function PriorityList({ reports }: { reports: ReportView[] }) {
           );
         })}
       </ol>
+      {opened && <OpenReport report={opened} onClose={() => setOpenId(null)} />}
     </>
   );
 }
